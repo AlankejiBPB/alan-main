@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>优选节点生成</title>
+</head>
+<body>
+
+<h3>优选节点生成器</h3>
+
+<p>
+  <label for="nodeInput">节点链接</label><br>
+  <textarea id="nodeInput" rows="6" cols="120" placeholder="输入单个节点链接&#10;仅支持VMESS\VLESS\TROJAN&#10;格式示例：vless://uuid@example.com:443?type=tcp#备注"></textarea>
+</p>
+
+<p>
+  <label for="targetInput">优选 IP\域名 - 若不输入端口默认443</label><br>
+  <textarea id="targetInput" rows="6" cols="120" placeholder="1.2.3.4&#10;example.com:8080&#10;[2001:db8::1]:8443"></textarea>
+</p>
+
+<p>
+  <button id="genBtn" type="button">一键生成</button>
+</p>
+
+<div id="msg"></div>
+
+<p>
+  <label for="output">生成结果（一行一个   可直接复制导入节点软件测速）</label><br>
+  <textarea id="output" rows="12" cols="120" readonly></textarea>
+</p>
+
+<script>
+(function () {
+  'use strict';
+
+  var DEFAULT_PORT = '443';
+
+  function stripAllSpace(s) {
+    return String(s).replace(/\s+/g, '');
+  }
+
+  function b64ToBytes(s) {
+    var t = String(s).replace(/-/g, '+').replace(/_/g, '/').replace(/[^A-Za-z0-9+/=]/g, '');
+    while (t.length % 4 !== 0) {
+      t += '=';
+    }
+    var bin = atob(t);
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) {
+      bytes[i] = bin.charCodeAt(i);
+    }
+    return bytes;
+  }
+
+  function b64DecodeUtf8(s) {
+    var bytes = b64ToBytes(s);
+    if (typeof TextDecoder !== 'undefined') {
+      return new TextDecoder('utf-8').decode(bytes);
+    }
+    var bin = '';
+    for (var i = 0; i < bytes.length; i++) {
+      bin += String.fromCharCode(bytes[i]);
+    }
+    try {
+      return decodeURIComponent(escape(bin));
+    } catch (e) {
+      return bin;
+    }
+  }
+
+  function b64EncodeUtf8(str) {
+    var bytes;
+    if (typeof TextEncoder !== 'undefined') {
+      bytes = new TextEncoder().encode(str);
+    } else {
+      var utf8 = unescape(encodeURIComponent(str));
+      bytes = new Uint8Array(utf8.length);
+      for (var i = 0; i < utf8.length; i++) {
+        bytes[i] = utf8.charCodeAt(i);
+      }
+    }
+    var bin = '';
+    for (var j = 0; j < bytes.length; j++) {
+      bin += String.fromCharCode(bytes[j]);
+    }
+    return btoa(bin);
+  }
+
+  function detectScheme(text) {
+    var m = String(text).match(/^([A-Za-z0-9+.\-]+):\/\//);
+    return m ? m[1].toLowerCase() : '';
+  }
+
+  function isValidHost(host) {
+    if (!host) {
+      return false;
+    }
+    if (/[\s\/?#@\[\]]/.test(host)) {
+      return false;
+    }
+    return true;
+  }
+
+  /* 解析一行 IP / 域名：
+     - [::1]:8443  或  [::1]
+     - 1.2.3.4:8080
+     - example.com
+     - 2001:db8::1（冒号多于一个且无方括号，视为无端口 IPv6） */
+  function parseTarget(rawLine) {
+    var s = rawLine.trim();
+    if (!s) {
+      return null;
+    }
+
+    if (/[\/?#@]/.test(s)) {
+      return { error: '地址不能包含协议前缀、路径或 @ 等符号：' + s };
+    }
+
+    if (s.charAt(0) === '[') {
+      var close = s.indexOf(']');
+      if (close < 0) {
+        return { error: 'IPv6 地址缺少右方括号：' + s };
+      }
+      var hostA = s.slice(1, close);
+      var restA = s.slice(close + 1);
+      var portA = DEFAULT_PORT;
+      if (restA !== '') {
+        if (restA.charAt(0) !== ':') {
+          return { error: '地址格式不正确：' + s };
+        }
+        var pA = restA.slice(1);
+        if (!/^\d+$/.test(pA)) {
+          return { error: '端口不是数字：' + s };
+        }
+        portA = pA;
+      }
+      if (!isValidHost(hostA)) {
+        return { error: '主机名不合法：' + s };
+      }
+      return { host: hostA, port: portA, ipv6: hostA.indexOf(':') >= 0, raw: s };
+    }
+
+    var colonCount = (s.match(/:/g) || []).length;
+
+    if (colonCount === 0) {
+      if (!isValidHost(s)) {
+        return { error: '主机名不合法：' + s };
+      }
+      return { host: s, port: DEFAULT_PORT, ipv6: false, raw: s };
+    }
+
+    if (colonCount === 1) {
+      var idx = s.lastIndexOf(':');
+      var hostB = s.slice(0, idx);
+      var portB = s.slice(idx + 1);
+      if (!isValidHost(hostB)) {
+        return { error: '主机名不合法：' + s };
+      }
+      if (!/^\d+$/.test(portB)) {
+        return { error: '端口不是数字：' + s };
+      }
+      return { host: hostB, port: portB, ipv6: hostB.indexOf(':') >= 0, raw: s };
+    }
+
+    // 多个冒号且没有方括号：按无端口 IPv6 处理
+    if (!isValidHost(s)) {
+      return { error: '地址格式不正确：' + s };
+    }
+    return { host: s, port: DEFAULT_PORT, ipv6: true, raw: s };
+  }
+
+  function parseVmess(text) {
+    var body = text.slice('vmess://'.length);
+    var suffix = '';
+    var hashIdx = body.indexOf('#');
+    if (hashIdx >= 0) {
+      suffix = body.slice(hashIdx);
+      body = body.slice(0, hashIdx);
+    }
+    body = stripAllSpace(body);
+    if (!body) {
+      return { error: 'vmess 链接中缺少 base64 内容。' };
+    }
+    var jsonText;
+    try {
+      jsonText = b64DecodeUtf8(body);
+    } catch (e) {
+      return { error: 'vmess 链接 base64 解码失败，请确认链接是否完整。' };
+    }
+    var obj;
+    try {
+      obj = JSON.parse(jsonText);
+    } catch (e2) {
+      return { error: 'vmess 链接解码后不是合法的 JSON，请确认链接是否完整。' };
+    }
+    if (!obj || typeof obj !== 'object') {
+      return { error: 'vmess 链接解码后不是合法的 JSON 对象。' };
+    }
+    return { type: 'vmess', obj: obj, suffix: suffix };
+  }
+
+  function parseUrlNode(text, scheme) {
+    var rest = text.slice(scheme.length + 3);
+    var fragment = '';
+    var query = '';
+    var userinfo = '';
+
+    var hi = rest.indexOf('#');
+    if (hi >= 0) {
+      fragment = rest.slice(hi);
+      rest = rest.slice(0, hi);
+    }
+    var qi = rest.indexOf('?');
+    if (qi >= 0) {
+      query = rest.slice(qi);
+      rest = rest.slice(0, qi);
+    }
+    var ai = rest.lastIndexOf('@');
+    if (ai >= 0) {
+      userinfo = rest.slice(0, ai + 1);
+      rest = rest.slice(ai + 1);
+    }
+    if (!rest) {
+      return { error: scheme + ' 链接中缺少服务器地址。' };
+    }
+    return {
+      type: 'url',
+      scheme: scheme,
+      userinfo: userinfo,
+      query: query,
+      fragment: fragment
+    };
+  }
+
+  function parseNode(text) {
+    var scheme = detectScheme(text);
+    if (!scheme) {
+      return { error: '无法识别的节点链接，应以 vmess:// 或 trojan:// 或 vless:// 开头。' };
+    }
+    if (scheme === 'vmess') {
+      return parseVmess(text);
+    }
+    if (scheme === 'trojan' || scheme === 'vless') {
+      return parseUrlNode(text, scheme);
+    }
+    return { error: '不支持的协议：' + scheme + '（仅支持 vmess / trojan / vless）。' };
+  }
+
+  function buildNode(node, target) {
+    var hostForUrl = target.ipv6 ? '[' + target.host + ']' : target.host;
+
+    if (node.type === 'vmess') {
+      var obj = JSON.parse(JSON.stringify(node.obj));
+      obj.add = target.host;
+      if (typeof obj.port === 'number') {
+        obj.port = parseInt(target.port, 10);
+      } else {
+        obj.port = target.port;
+      }
+      return 'vmess://' + b64EncodeUtf8(JSON.stringify(obj)) + node.suffix;
+    }
+
+    return node.scheme + '://' + node.userinfo + hostForUrl + ':' + target.port + node.query + node.fragment;
+  }
+
+  function generate() {
+    var msgEl = document.getElementById('msg');
+    var outEl = document.getElementById('output');
+    var nodeRaw = document.getElementById('nodeInput').value;
+    var targetRaw = document.getElementById('targetInput').value;
+
+    msgEl.textContent = '';
+    outEl.value = '';
+
+    var nodeLines = nodeRaw.split(/\r?\n/).map(function (x) {
+      return x.trim();
+    }).filter(function (x) {
+      return x.length > 0;
+    });
+
+    if (nodeLines.length === 0) {
+      msgEl.textContent = '请先粘贴一个节点链接。';
+      return;
+    }
+
+    // 优先把整体（去掉空白）当作单个节点，兼容被换行折断的 base64；失败再逐行尝试
+    var candidates = [stripAllSpace(nodeRaw)];
+    if (nodeLines.length > 1) {
+      candidates = candidates.concat(nodeLines);
+    }
+
+    var node = null;
+    var nodeErr = '';
+    for (var i = 0; i < candidates.length; i++) {
+      var parsed = parseNode(candidates[i]);
+      if (!parsed.error) {
+        node = parsed;
+        break;
+      }
+      if (!nodeErr) {
+        nodeErr = parsed.error;
+      }
+    }
+    if (!node) {
+      msgEl.textContent = nodeErr || '节点链接解析失败。';
+      return;
+    }
+
+    var targetLines = targetRaw.split(/\r?\n/).map(function (x) {
+      return x.trim();
+    }).filter(function (x) {
+      return x.length > 0;
+    });
+
+    if (targetLines.length === 0) {
+      msgEl.textContent = '请至少输入一个 IP 或域名（一行一个）。';
+      return;
+    }
+
+    var results = [];
+    var errors = [];
+    for (var j = 0; j < targetLines.length; j++) {
+      var t = parseTarget(targetLines[j]);
+      if (!t || t.error) {
+        errors.push('第 ' + (j + 1) + ' 行：' + ((t && t.error) || '内容为空'));
+        continue;
+      }
+      results.push(buildNode(node, t));
+    }
+
+    outEl.value = results.join('\n');
+
+    var parts = [];
+    if (results.length > 0) {
+      parts.push('生成 ' + results.length + ' 条。');
+    }
+    if (errors.length > 0) {
+      parts.push('跳过 ' + errors.length + ' 行：' + errors.join('；'));
+    }
+    if (nodeLines.length > 1) {
+      parts.push('提示：仅支持单个节点，已按整段内容解析。');
+    }
+    msgEl.textContent = parts.join(' ');
+  }
+
+  document.getElementById('genBtn').addEventListener('click', generate);
+})();
+</script>
+
+</body>
+</html>
