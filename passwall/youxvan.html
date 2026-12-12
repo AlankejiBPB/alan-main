@@ -16,11 +16,22 @@
 
     <!-- 页面主容器 -->
     <div class="container">
+        <!-- ==================== 顶部大标题区域 ==================== -->
+        <header class="hero-header">
+            <div class="status-badge">
+                <span class="pulse-dot"></span> SYSTEM ONLINE
+            </div>
+            <h1 class="main-title" data-text="NEXUS TERMINAL">优选→节点生成器</h1>
+            <p class="subtitle" style=color:red>仅供个人研究学习 · 遵守当地法规 · 严禁用于违法用途</p>
+        </header>
 
-<h5><a href="https://alan.xx.kg/passwall"><- 返回科学上网</a></h5>
-
-<h1>优选→节点生成器</h1>
-<hr>
+        <!-- ==================== 分区一：核心项目 / 作品展示 ==================== -->
+        <section class="card-section" id="projects">
+            <div class="section-header">
+               <a href="https://alan.xx.kg/passwall"> <span class="section-icon">←</span>
+                <h2>返回科学上网</h2></a>
+                <div class="section-line"></div>
+            </div>
 <p>
   <h4 for="nodeInput">节点链接</h4><br>
   <textarea id="nodeInput" rows="6" cols="120" placeholder="输入单个节点链接&#10;仅支持VMESS\VLESS\TROJAN&#10;格式示例：vless://uuid@example.com:443?type=tcp#备注"></textarea>
@@ -42,9 +53,34 @@
 	<h5> -一行一个 可直接复制导入节点软件测速- </h5><br>
   <textarea id="output" rows="12" cols="120" readonly></textarea>
 </p>
-<hr>
-<p><em>网站由阿蓝创建</em></p>
-<p><em>QQ：985703338 Q群：594686580</em></p>
+			        <!-- ==================== 底部：关于与联系方式 ==================== -->
+        <footer class="sci-footer" id="contact">
+            <div class="footer-panel">
+                <!-- 左侧：关于我 -->
+                <div class="about-box">
+                    <h3>ABOUT ME // 关于阿蓝</h3>
+                    <p>一个个人兴趣爱好者，在此分享一些日常的发现、想法、经验和自创工具等供大家参考。<br>欢迎随时联系我交流探讨~ 本站不定期更新工具和文章，敬请期待精彩呈现！</p>
+                </div>
+
+                <!-- 右侧：联系方式 -->
+                <div class="contact-box">
+                    <h3>COMM CHANNELS // 通讯频段</h3>
+                    <div class="contact-links">
+                        <a href="mailto:op.alan.qo@gmail.com" class="contact-pill">
+                            <span class="icon">✉</span> op.alan.qo@gmail.com
+                        </a>
+                        <a href="https://github.com/AlankejiBPB" target="_blank" class="contact-pill">
+                            <span class="icon">⌘</span> GitHub
+                        </a>
+                        <a href="https://t.me/Alankeji" class="contact-pill">
+                            <span class="icon">✈</span> Telegram
+                        </a>
+                        <a href="https://qm.qq.com/q/lheo9MJ2Fi" class="contact-pill">
+                            <span class="icon">◉</span> QQ交流群
+                        </a>
+                    </div>
+                </div>
+            </div>
 		
 <script>
 (function () {
