@@ -1,42 +1,163 @@
 <!DOCTYPE html>
-<html lang="en-US">
-  <head>
+<html lang="zh-CN">
+<head>
+        <link rel="stylesheet" href="https://alankejibpb.github.io/css/style.css">
     <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>科学上网</title>
-    <link rel="stylesheet" href="https://alankejibpb.github.io/css/style.css">
-    		<style>
-			body {
-				box-sizing: border-box;
-				min-width: 200px;
-				max-width: 980px;
-				margin: 0 auto;
-				padding: 45px;
-			}
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>阿蓝小站 - 科学上网</title>
+    <!-- 引入现代科幻感字体 (可选，无网络时会自动回退到系统无衬线字体) -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Noto+Sans+SC:wght@300;400;700&display=swap" rel="stylesheet">
+</head>
+<body>
 
-			@media (prefers-color-scheme: dark) {
-				body {
-					background-color: #0d1117;
-				}
-			}
-		</style>
-  </head>
-  <body>
-    <div class="markdown-body">
+    <!-- 背景动态光晕装饰 -->
+    <div class="bg-glow glow-1"></div>
+    <div class="bg-glow glow-2"></div>
 
-<h5><a href="https://alan.xx.kg"><- 返回小站</a></h5>
-<h1>科学上网</h1>
-<h3><span style='color:red'>仅供研究学习 禁止用于违法用途</span></h3>
-<hr>
-<h2>内容列表</h2>
-<p><a href="https://alan.xx.kg/passwall/youxvan.html">优选节点生成</a><h5> -批量替换节点的服务器地址和端口 支持导入节点软件测速 使优选更精准- </h5></p>
-<p><a href="https://alan.xx.kg/passwall/hun.html">CF源码动态混淆</a><h5> -动态混淆Cloudflare节点js源码 避免1101封控- </h5></p>
-<p><em><strong>更多内容敬请期待...</strong></em></p>
-<hr>
-<p><em>网站由阿蓝创建</em></p>
-<p><em>QQ：985703338 Q群：594686580</em></p>
+    <!-- 页面主容器 -->
+    <div class="container">
+        
+        <!-- ==================== 顶部大标题区域 ==================== -->
+        <header class="hero-header">
+            <div class="status-badge">
+                <span class="pulse-dot"></span> SYSTEM ONLINE
+            </div>
+            <h1 class="main-title" data-text="NEXUS TERMINAL">科学上网</h1>
+            <p class="subtitle" style=color:red>仅供个人研究学习 · 遵守当地法规 · 严禁用于违法用途</p>
+        </header>
+
+        <!-- ==================== 分区一：核心项目 / 作品展示 ==================== -->
+        <section class="card-section" id="projects">
+            <div class="section-header">
+                <span class="section-icon">❖</span>
+                <h2>← 返回小站</h2>
+                <div class="section-line"></div>
+            </div>
+
+            <!-- 卡片网格容器：在此容器内复制粘贴 <article class="sci-card"> 即可自由添加卡片 -->
+            <div class="cards-grid">
+                
+                <!-- 示例卡片 1 -->
+                <article class="sci-card">
+                    <div class="card-top">
+                        <span class="card-tag">CF / 优选延迟</span>
+                        <span class="card-id">#01</span>
+                    </div>
+                    <h3 class="card-title">优选→节点生成器</h3>
+                    <p class="card-desc">通过填写单个节点和 Cloudflare 优选IP/域名列表，批量生成仅替换服务器IP和端口的节点，以便导入节点软件提高优选精准度。</p>
+                    <div class="card-footer">
+                        <a href="https://alan.xx.kg/passwall/youxvan.html" class="neo-btn">在线使用 &rarr;</a>
+                    </div>
+                </article>
+
+                <!-- 示例卡片 2 -->
+                <article class="sci-card">
+                    <div class="card-top">
+                        <span class="card-tag">1101 / 混淆</span>
+                        <span class="card-id">#02</span>
+                    </div>
+                    <h3 class="card-title">JS动态混淆器</h3>
+                    <p class="card-desc">动态混淆 JS 源码，每次混淆结果都不一样，复活被 Cloudflare 封禁的 workers 脚本，防止1101错误。</p>
+                    <div class="card-footer">
+                        <a href="https://alan.xx.kg/passwall/hun.html" class="neo-btn">在线使用 &rarr;</a>
+                    </div>
+                </article>
+                <!-- 示例卡片 3 -->
+                    <!--
+                <article class="sci-card">
+                    <div class="card-top">
+                        <span class="card-tag">UI / 交互实验室</span>
+                        <span class="card-id">#03</span>
+                    </div>
+                    <h3 class="card-title">拟物声学合成器 (Aero Synth)</h3>
+                    <p class="card-desc">纯浏览器端 WebAudio 物理建模合成器，融合触觉反馈动效与赛博朋克流体视觉。</p>
+                    <div class="card-footer">
+                        <a href="#" class="neo-btn">在线体验 &rarr;</a>
+                    </div>
+                </article>
+                    -->
+
+            </div>
+        </section>
+
+        <!-- ==================== 分区二：技术栈 / 知识图谱 ==================== -->
+    <!--    <section class="card-section" id="skills">
+            <div class="section-header">
+                <span class="section-icon">◈</span>
+                <h2>GAMING PART // 游戏分区</h2>
+                <div class="section-line"></div>
+            </div>
+
+            <div class="cards-grid">
+             -->
+                <!-- 示例卡片 4 -->
+		<!--
+                <article class="sci-card">
+                    <div class="card-top">
+                        <span class="card-tag">STEAM / 插件</span>
+                        <span class="card-id">#01</span>
+                    </div>
+                    <h3 class="card-title">Steam 学习脚本</h3>
+                    <p class="card-desc">通过调试接口给 Steam 安装插件，修改内核级设置，优化游戏体验。</p>
+                    <div class="card-footer">
+                        <a href="https://alan.xx.kg/steamlearning/Steam学习脚本.ps1" class="neo-btn">一键下载 ↓</a>
+                    </div>
+                </article>
+		-->
+                <!-- 示例卡片 5 -->
+                    <!--
+                <article class="sci-card">
+                    <div class="card-top">
+                        <span class="card-tag">全栈开发</span>
+                        <span class="card-id">MOD-B</span>
+                    </div>
+                    <h3 class="card-title">高并发云原生系统</h3>
+                    <p class="card-desc">熟悉 Node.js、Python 与 Go 微服务架构，擅长自动化部署与高可用分布式数据存储。</p>
+                    <div class="skill-bar-wrapper">
+                        <div class="skill-bar" style="width: 85%;"></div>
+                    </div>
+                </article>
+-->
+                <!-- 提示：想加新卡片？直接把上面任意一个 <article class="sci-card">...</article> 复制到这里即可！ -->
+
+            </div>
+        </section>
+
+        <!-- ==================== 底部：关于与联系方式 ==================== -->
+        <footer class="sci-footer" id="contact">
+            <div class="footer-panel">
+                <!-- 左侧：关于我 -->
+                <div class="about-box">
+                    <h3>ABOUT ME // 关于阿蓝</h3>
+                    <p>一个个人兴趣爱好者，在此分享一些日常的发现、想法、经验和自创工具等供大家参考。<br>欢迎随时联系我交流探讨~ 本站不定期更新工具和文章，敬请期待精彩呈现！</p>
+                </div>
+
+                <!-- 右侧：联系方式 -->
+                <div class="contact-box">
+                    <h3>COMM CHANNELS // 通讯频段</h3>
+                    <div class="contact-links">
+                        <a href="mailto:op.alan.qo@gmail.com" class="contact-pill">
+                            <span class="icon">✉</span> op.alan.qo@gmail.com
+                        </a>
+                        <a href="https://github.com/AlankejiBPB" target="_blank" class="contact-pill">
+                            <span class="icon">⌘</span> GitHub
+                        </a>
+                        <a href="https://t.me/Alankeji" class="contact-pill">
+                            <span class="icon">✈</span> Telegram
+                        </a>
+                        <a href="https://qm.qq.com/q/lheo9MJ2Fi" class="contact-pill">
+                            <span class="icon">◉</span> QQ交流群
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="copyright">
+                <span>DESIGNED IN THE FUTURE // © 2026 ALL RIGHTS RESERVED.</span>
+            </div>
+        </footer>
 
     </div>
-  </body>
+
+</body>
 </html>
