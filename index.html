@@ -1,43 +1,161 @@
 <!DOCTYPE html>
-<html lang="en-US">
-  <head>
+<html lang="zh-CN">
+<head>
     <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>阿蓝小站</title>
-    <link rel="stylesheet" href="https://alankejibpb.github.io/css/style.css">
-    		<style>
-			body {
-				box-sizing: border-box;
-				min-width: 200px;
-				max-width: 980px;
-				margin: 0 auto;
-				padding: 45px;
-			}
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CYBER NEXUS // 个人数字空间</title>
+    <!-- 引入独立 CSS 文件 -->
+    <link rel="stylesheet" href="style.css">
+    <!-- 引入现代科幻感字体 (可选，无网络时会自动回退到系统无衬线字体) -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Noto+Sans+SC:wght@300;400;700&display=swap" rel="stylesheet">
+</head>
+<body>
 
-			@media (prefers-color-scheme: dark) {
-				body {
-					background-color: #0d1117;
-				}
-			}
-		</style>
-  </head>
-  <body>
-    <div class="markdown-body">
+    <!-- 背景动态光晕装饰 -->
+    <div class="bg-glow glow-1"></div>
+    <div class="bg-glow glow-2"></div>
 
-<h6><a style=colour:grey href="https://alankejibpb.github.io">元素陈列</a></h6>
-<h1>阿蓝小站</h1>
-<hr>
-<h3>内容列表</h3>
-<ul>
-<li><a href="https://alan.xx.kg/passwall">科学上网</a></li>
-<li><a href="https://alan.xx.kg/steamlearning/Steam学习脚本.ps1">Steam 学习脚本</a></li>
-</ul>
-<h6><em><strong>更多内容敬请期待...</strong></em></h6>
-<hr>
-<p><em>网站由阿蓝创建</em></p>
-<p><em>QQ：985703338 Q群：594686580</em></p>
+    <!-- 页面主容器 -->
+    <div class="container">
+        
+        <!-- ==================== 顶部大标题区域 ==================== -->
+        <header class="hero-header">
+            <div class="status-badge">
+                <span class="pulse-dot"></span> SYSTEM ONLINE // V2.026
+            </div>
+            <h1 class="main-title" data-text="NEXUS TERMINAL">NEXUS TERMINAL</h1>
+            <p class="subtitle">探索代码边界 · 构建未来数字宇宙 · 个人作品与思考终端</p>
+        </header>
+
+        <!-- ==================== 分区一：核心项目 / 作品展示 ==================== -->
+        <section class="card-section" id="projects">
+            <div class="section-header">
+                <span class="section-icon">❖</span>
+                <h2>CORE PROJECTS // 核心项目库</h2>
+                <div class="section-line"></div>
+            </div>
+
+            <!-- 卡片网格容器：在此容器内复制粘贴 <article class="sci-card"> 即可自由添加卡片 -->
+            <div class="cards-grid">
+                
+                <!-- 示例卡片 1 -->
+                <article class="sci-card">
+                    <div class="card-top">
+                        <span class="card-tag">AI / 神经网络</span>
+                        <span class="card-id">#01</span>
+                    </div>
+                    <h3 class="card-title">星云视觉引擎 (Nebula Vision)</h3>
+                    <p class="card-desc">基于深度学习的实时空间图像重构系统，支持低延迟全息投影数据渲染与边缘计算。</p>
+                    <div class="card-footer">
+                        <a href="#" class="neo-btn">启动终端 &rarr;</a>
+                    </div>
+                </article>
+
+                <!-- 示例卡片 2 -->
+                <article class="sci-card">
+                    <div class="card-top">
+                        <span class="card-tag">WEB3 / 架构</span>
+                        <span class="card-id">#02</span>
+                    </div>
+                    <h3 class="card-title">量子加密协议 (Quantum Vault)</h3>
+                    <p class="card-desc">去中心化个人数据保险箱，采用零知识证明技术，确保数字资产在多维网络中的绝对安全。</p>
+                    <div class="card-footer">
+                        <a href="#" class="neo-btn">查看源码 &rarr;</a>
+                    </div>
+                </article>
+
+                <!-- 示例卡片 3 -->
+                <article class="sci-card">
+                    <div class="card-top">
+                        <span class="card-tag">UI / 交互实验室</span>
+                        <span class="card-id">#03</span>
+                    </div>
+                    <h3 class="card-title">拟物声学合成器 (Aero Synth)</h3>
+                    <p class="card-desc">纯浏览器端 WebAudio 物理建模合成器，融合触觉反馈动效与赛博朋克流体视觉。</p>
+                    <div class="card-footer">
+                        <a href="#" class="neo-btn">在线体验 &rarr;</a>
+                    </div>
+                </article>
+
+            </div>
+        </section>
+
+        <!-- ==================== 分区二：技术栈 / 知识图谱 ==================== -->
+        <section class="card-section" id="skills">
+            <div class="section-header">
+                <span class="section-icon">◈</span>
+                <h2>TECH MATRIX // 技能矩阵</h2>
+                <div class="section-line"></div>
+            </div>
+
+            <div class="cards-grid">
+                
+                <!-- 示例卡片 4 -->
+                <article class="sci-card">
+                    <div class="card-top">
+                        <span class="card-tag">前端架构</span>
+                        <span class="card-id">MOD-A</span>
+                    </div>
+                    <h3 class="card-title">交互与视觉工程</h3>
+                    <p class="card-desc">精通现代 HTML5 / CSS3 动画、WebGL / Three.js 3D 场景构建，追求 60FPS 极致丝滑体验。</p>
+                    <div class="skill-bar-wrapper">
+                        <div class="skill-bar" style="width: 92%;"></div>
+                    </div>
+                </article>
+
+                <!-- 示例卡片 5 -->
+                <article class="sci-card">
+                    <div class="card-top">
+                        <span class="card-tag">全栈开发</span>
+                        <span class="card-id">MOD-B</span>
+                    </div>
+                    <h3 class="card-title">高并发云原生系统</h3>
+                    <p class="card-desc">熟悉 Node.js、Python 与 Go 微服务架构，擅长自动化部署与高可用分布式数据存储。</p>
+                    <div class="skill-bar-wrapper">
+                        <div class="skill-bar" style="width: 85%;"></div>
+                    </div>
+                </article>
+
+                <!-- 提示：想加新卡片？直接把上面任意一个 <article class="sci-card">...</article> 复制到这里即可！ -->
+
+            </div>
+        </section>
+
+        <!-- ==================== 底部：关于与联系方式 ==================== -->
+        <footer class="sci-footer" id="contact">
+            <div class="footer-panel">
+                <!-- 左侧：关于我 -->
+                <div class="about-box">
+                    <h3>ABOUT ME // 节点档案</h3>
+                    <p>你好，我是数字世界的探索者与独立开发者。热衷于将硬核技术与未来主义美学结合，打造富有生命力的交互体验。欢迎随时建立连接，共同探讨前沿科技与创意。</p>
+                </div>
+
+                <!-- 右侧：联系方式 -->
+                <div class="contact-box">
+                    <h3>COMM CHANNELS // 通讯频段</h3>
+                    <div class="contact-links">
+                        <a href="mailto:hello@example.com" class="contact-pill">
+                            <span class="icon">✉</span> hello@example.com
+                        </a>
+                        <a href="https://github.com" target="_blank" class="contact-pill">
+                            <span class="icon">⌘</span> GitHub
+                        </a>
+                        <a href="#" class="contact-pill">
+                            <span class="icon">✦</span> X / Twitter
+                        </a>
+                        <a href="#" class="contact-pill">
+                            <span class="icon">◉</span> 微信公众号 / 博客
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="copyright">
+                <span>DESIGNED IN THE FUTURE // © 2026 NEXUS TERMINAL. ALL RIGHTS RESERVED.</span>
+            </div>
+        </footer>
 
     </div>
-  </body>
+
+</body>
 </html>
