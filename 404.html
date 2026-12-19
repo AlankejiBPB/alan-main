@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>404 // SIGNAL LOST - NEXUS TERMINAL</title>
+    <!-- 引入科幻字体 (无网络时自动回退系统字体) -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Noto+Sans+SC:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        /* ==================== 全局变量与基础设置 ==================== */
+        :root {
+            --bg-base: #13161f;
+            --surface: #181c28;
+            --shadow-dark: #0b0d13;
+            --shadow-light: #23293b;
+            --neon-cyan: #00f3ff;
+            --neon-purple: #9d4edd;
+            --neon-pink: #ff2a85;
+            --text-main: #e2e8f0;
+            --text-muted: #8a99b5;
+            --smooth-ease: cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-base);
+            color: var(--text-main);
+            font-family: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+            padding: 20px;
+            background-image: 
+                radial-gradient(rgba(0, 243, 255, 0.06) 1px, transparent 1px),
+                radial-gradient(rgba(157, 78, 221, 0.05) 1px, transparent 1px);
+            background-size: 40px 40px;
+            background-position: 0 0, 20px 20px;
+        }
+
+        /* ==================== 背景粒子画布 ==================== */
+        #starfield {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* ==================== 全息屏幕扫描线 ==================== */
+        .scanlines {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(
+                to bottom,
+                rgba(255, 255, 255, 0),
+                rgba(255, 255, 255, 0) 50%,
+                rgba(0, 0, 0, 0.15) 50%,
+                rgba(0, 0, 0, 0.15)
+            );
+            background-size: 100% 4px;
+            z-index: 10;
+            pointer-events: none;
+            opacity: 0.35;
+        }
+
+        /* 扫屏光带 */
+        .scan-beam {
+            position: fixed;
+            top: -100px;
+            left: 0;
+            width: 100%;
+            height: 100px;
+            background: linear-gradient(to bottom, transparent, rgba(0, 243, 255, 0.08), transparent);
+            z-index: 11;
+            pointer-events: none;
+            animation: beamSweep 6s linear infinite;
+        }
+
+        @keyframes beamSweep {
+            0% { transform: translateY(-100px); }
+            100% { transform: translateY(110vh); }
+        }
+
+        /* ==================== 动态环境光晕 ==================== */
+        .bg-glow {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(120px);
+            z-index: 1;
+            opacity: 0.38;
+            pointer-events: none;
+            animation: floatGlow 10s infinite alternate ease-in-out;
+        }
+
+        .glow-1 {
+            width: 420px;
+            height: 420px;
+            background: var(--neon-cyan);
+            top: -80px;
+            left: -80px;
+        }
+
+        .glow-2 {
+            width: 460px;
+            height: 460px;
+            background: var(--neon-purple);
+            bottom: -100px;
+            right: -80px;
+            animation-delay: -5s;
+        }
+
+        @keyframes floatGlow {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(50px, 40px) scale(1.15); }
+        }
+
+        /* ==================== 雷达脉冲背景环 ==================== */
+        .radar-wrapper {
+            position: fixed;
+            width: 680px;
+            height: 680px;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            z-index: 2;
+            pointer-events: none;
+            opacity: 0.25;
+        }
+
+        .radar-ring {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            border: 1px solid rgba(0, 243, 255, 0.3);
+            animation: radarPulse 4s cubic-bezier(0.1, 0.5, 0.2, 1) infinite;
+        }
+
+        .radar-ring:nth-child(2) {
+            animation-delay: 2s;
+        }
+
+        .radar-sweep {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            background: conic-gradient(from 0deg, transparent 75%, rgba(0, 243, 255, 0.25) 100%);
+            animation: radarSpin 5s linear infinite;
+        }
+
+        @keyframes radarPulse {
+            0% { transform: scale(0.3); opacity: 0.9; }
+            100% { transform: scale(1.2); opacity: 0; }
+        }
+
+        @keyframes radarSpin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* ==================== 主新拟物 404 卡片 ==================== */
+        .error-panel {
+            position: relative;
+            z-index: 5;
+            width: 100%;
+            max-width: 680px;
+            padding: 55px 40px;
+            border-radius: 32px;
+            background: var(--surface);
+            text-align: center;
+            /* 新拟物立体浮雕投影 */
+            box-shadow: 
+                18px 18px 36px var(--shadow-dark),
+                -14px -14px 32px var(--shadow-light),
+                inset 0 1px 2px rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(0, 243, 255, 0.16);
+            /* 入场动画 + 悬浮呼吸 */
+            animation: panelEnter 0.9s var(--smooth-ease) forwards, panelFloat 6s ease-in-out 0.9s infinite;
+            opacity: 0;
+            transform: translateY(30px) scale(0.96);
+        }
+
+        @keyframes panelEnter {
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        @keyframes panelFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        /* 四角科幻 HUD 装饰折角 */
+        .hud-corner {
+            position: absolute;
+            width: 22px;
+            height: 22px;
+            border: 2px solid var(--neon-cyan);
+            opacity: 0.6;
+            pointer-events: none;
+            animation: cornerBlink 3s infinite alternate;
+        }
+        .tl { top: 18px; left: 18px; border-right: none; border-bottom: none; border-top-left-radius: 6px; }
+        .tr { top: 18px; right: 18px; border-left: none; border-bottom: none; border-top-right-radius: 6px; }
+        .bl { bottom: 18px; left: 18px; border-right: none; border-top: none; border-bottom-left-radius: 6px; }
+        .br { bottom: 18px; right: 18px; border-left: none; border-top: none; border-bottom-right-radius: 6px; }
+
+        @keyframes cornerBlink {
+            0% { opacity: 0.3; box-shadow: none; }
+            100% { opacity: 0.9; box-shadow: 0 0 10px var(--neon-cyan); }
+        }
+
+        /* 顶部状态指示灯徽章 */
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 20px;
+            border-radius: 50px;
+            font-family: 'Orbitron', monospace;
+            font-size: 0.8rem;
+            letter-spacing: 2px;
+            color: var(--neon-pink);
+            background: var(--bg-base);
+            box-shadow: 
+                inset 4px 4px 8px var(--shadow-dark),
+                inset -4px -4px 8px var(--shadow-light);
+            margin-bottom: 24px;
+        }
+
+        .pulse-dot {
+            width: 9px;
+            height: 9px;
+            background-color: var(--neon-pink);
+            border-radius: 50%;
+            box-shadow: 0 0 12px var(--neon-pink);
+            animation: alertPulse 1.2s infinite;
+        }
+
+        @keyframes alertPulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.25; transform: scale(0.7); }
+        }
+
+        /* ==================== 核心故障闪烁 404 标题 ==================== */
+        .glitch-wrapper {
+            position: relative;
+            display: inline-block;
+            margin-bottom: 10px;
+        }
+
+        .glitch-text {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(5rem, 15vw, 8.5rem);
+            font-weight: 900;
+            letter-spacing: 8px;
+            line-height: 1;
+            color: #ffffff;
+            position: relative;
+            text-shadow: 0 0 25px rgba(0, 243, 255, 0.35);
+            animation: mainShake 4s infinite;
+        }
+
+        .glitch-text::before,
+        .glitch-text::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--surface);
+        }
+
+        .glitch-text::before {
+            left: 3px;
+            text-shadow: -3px 0 var(--neon-cyan);
+            clip-path: polygon(0 0, 100% 0, 100% 35%, 0 35%);
+            animation: glitchAnim1 2.8s infinite linear alternate-reverse;
+        }
+
+        .glitch-text::after {
+            left: -3px;
+            text-shadow: 3px 0 var(--neon-purple);
+            clip-path: polygon(0 65%, 100% 65%, 100% 100%, 0 100%);
+            animation: glitchAnim2 2.2s infinite linear alternate-reverse;
+        }
+
+        @keyframes glitchAnim1 {
+            0%, 10% { clip-path: inset(10% 0 60% 0); transform: translate(-3px, 1px); }
+            20% { clip-path: inset(50% 0 20% 0); transform: translate(3px, -1px); }
+            30%, 55% { clip-path: inset(80% 0 5% 0); transform: translate(0, 0); }
+            65% { clip-path: inset(25% 0 55% 0); transform: translate(-4px, 2px); }
+            80%, 100% { clip-path: inset(40% 0 40% 0); transform: translate(0, 0); }
+        }
+
+        @keyframes glitchAnim2 {
+            0%, 15% { clip-path: inset(60% 0 10% 0); transform: translate(3px, -1px); }
+            30% { clip-path: inset(15% 0 70% 0); transform: translate(-3px, 2px); }
+            45%, 70% { clip-path: inset(5% 0 85% 0); transform: translate(0, 0); }
+            85% { clip-path: inset(70% 0 15% 0); transform: translate(4px, -2px); }
+            100% { clip-path: inset(30% 0 50% 0); transform: translate(0, 0); }
+        }
+
+        @keyframes mainShake {
+            0%, 92%, 100% { transform: translate(0, 0); }
+            94% { transform: translate(-2px, 1px); }
+            96% { transform: translate(2px, -1px); }
+            98% { transform: translate(-1px, -2px); }
+        }
+
+        .error-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            color: var(--neon-cyan);
+            margin-bottom: 14px;
+            text-shadow: 0 0 12px rgba(0, 243, 255, 0.35);
+        }
+
+        .error-desc {
+            color: var(--text-muted);
+            font-size: 0.98rem;
+            margin-bottom: 28px;
+            line-height: 1.7;
+        }
+
+        /* ==================== 内凹终端打字机日志框 ==================== */
+        .terminal-box {
+            background: var(--bg-base);
+            border-radius: 14px;
+            padding: 16px 20px;
+            margin-bottom: 34px;
+            text-align: left;
+            font-family: 'Consolas', 'Orbitron', monospace;
+            font-size: 0.85rem;
+            color: var(--neon-cyan);
+            box-shadow: 
+                inset 5px 5px 10px var(--shadow-dark),
+                inset -4px -4px 8px var(--shadow-light);
+            border: 1px solid rgba(0, 243, 255, 0.12);
+            min-height: 54px;
+            display: flex;
+            align-items: center;
+        }
+
+        .cursor-blink {
+            display: inline-block;
+            width: 8px;
+            height: 15px;
+            background: var(--neon-cyan);
+            margin-left: 6px;
+            vertical-align: middle;
+            animation: blinkCursor 0.8s infinite;
+        }
+
+        @keyframes blinkCursor {
+            0%, 49% { opacity: 1; }
+            50%, 100% { opacity: 0; }
+        }
+
+        /* ==================== 返回小站：扫光新拟物大按钮 ==================== */
+        .return-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            position: relative;
+            overflow: hidden;
+            text-decoration: none;
+            color: #ffffff;
+            font-family: 'Orbitron', 'Noto Sans SC', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            padding: 16px 38px;
+            border-radius: 18px;
+            background: var(--surface);
+            border: 1px solid rgba(0, 243, 255, 0.35);
+            box-shadow: 
+                8px 8px 18px var(--shadow-dark),
+                -6px -6px 14px var(--shadow-light),
+                0 0 18px rgba(0, 243, 255, 0.15);
+            transition: all 0.35s var(--smooth-ease);
+        }
+
+        /* 按钮斜向流光掠过动画 */
+        .return-btn::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -120%;
+            width: 60%;
+            height: 100%;
+            background: linear-gradient(
+                120deg,
+                transparent,
+                rgba(0, 243, 255, 0.4),
+                rgba(157, 78, 221, 0.3),
+                transparent
+            );
+            transform: skewX(-25deg);
+            animation: btnShimmer 3.2s infinite;
+        }
+
+        @keyframes btnShimmer {
+            0% { left: -120%; }
+            45%, 100% { left: 160%; }
+        }
+
+        .return-btn:hover {
+            transform: translateY(-4px) scale(1.03);
+            color: var(--neon-cyan);
+            border-color: var(--neon-cyan);
+            box-shadow: 
+                10px 14px 24px var(--shadow-dark),
+                -6px -6px 16px var(--shadow-light),
+                0 0 28px rgba(0, 243, 255, 0.45);
+        }
+
+        .return-btn:active {
+            transform: scale(0.96);
+            box-shadow: 
+                inset 5px 5px 12px var(--shadow-dark),
+                inset -5px -5px 12px var(--shadow-light);
+        }
+
+        .btn-icon {
+            display: inline-block;
+            transition: transform 0.3s ease;
+        }
+
+        .return-btn:hover .btn-icon {
+            transform: translateX(-4px);
+        }
+
+        /* ==================== 响应式适配 ==================== */
+        @media (max-width: 600px) {
+            .error-panel {
+                padding: 40px 24px;
+            }
+            .radar-wrapper {
+                width: 360px;
+                height: 360px;
+            }
+            .return-btn {
+                padding: 14px 28px;
+                font-size: 0.92rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 动态星空连线粒子 -->
+    <canvas id="starfield"></canvas>
+
+    <!-- 全息扫描线与扫屏光束 -->
+    <div class="scanlines"></div>
+    <div class="scan-beam"></div>
+
+    <!-- 呼吸环境光晕 -->
+    <div class="bg-glow glow-1"></div>
+    <div class="bg-glow glow-2"></div>
+
+    <!-- 旋转雷达脉冲 -->
+    <div class="radar-wrapper">
+        <div class="radar-ring"></div>
+        <div class="radar-ring"></div>
+        <div class="radar-sweep"></div>
+    </div>
+
+    <!-- 主新拟物 404 终端卡片 -->
+    <main class="error-panel">
+        <!-- 四角 HUD 折角装饰 -->
+        <div class="hud-corner tl"></div>
+        <div class="hud-corner tr"></div>
+        <div class="hud-corner bl"></div>
+        <div class="hud-corner br"></div>
+
+        <!-- 警告状态灯 -->
+        <div class="status-badge">
+            <span class="pulse-dot"></span> SIGNAL LOST // SECTOR NULL
+        </div>
+
+        <!-- 故障闪烁 404 -->
+        <div class="glitch-wrapper">
+            <div class="glitch-text" data-text="404">404</div>
+        </div>
+
+        <h1 class="error-title">目标星域信号中断</h1>
+        <p class="error-desc">你所访问的页面可能已跃迁至未知维度、被黑洞吞噬或坐标输入有误。</p>
+
+        <!-- 动态打字机终端日志 -->
+        <div class="terminal-box">
+            <span>&gt;&nbsp;<span id="typewriter"></span><span class="cursor-blink"></span></span>
+        </div>
+
+        <!-- 返回小站按钮 (跳转 alan.xx.kg) -->
+        <a href="https://alan.xx.kg" class="return-btn">
+            <span class="btn-icon">&larr;</span> 返回小站 (alan.xx.kg)
+        </a>
+    </main>
+
+    <!-- 轻量交互脚本：打字机 + 星空粒子连线 -->
+    <script>
+        /* 1. 终端打字机循环动画 */
+        const messages = [
+            "SCANNING COORDINATES... [FAILED]",
+            "ERROR_CODE: 0x00000404_NOT_FOUND",
+            "REDIRECT_TARGET: https://alan.xx.kg",
+            "SYSTEM READY. CLICK BUTTON TO RETURN."
+        ];
+        const typeEl = document.getElementById("typewriter");
+        let msgIdx = 0, charIdx = 0, isDeleting = false;
+
+        function typeLoop() {
+            const current = messages[msgIdx];
+            if (!isDeleting) {
+                typeEl.textContent = current.substring(0, charIdx + 1);
+                charIdx++;
+                if (charIdx === current.length) {
+                    isDeleting = true;
+                    return setTimeout(typeLoop, 1800);
+                }
+            } else {
+                typeEl.textContent = current.substring(0, charIdx - 1);
+                charIdx--;
+                if (charIdx === 0) {
+                    isDeleting = false;
+                    msgIdx = (msgIdx + 1) % messages.length;
+                    return setTimeout(typeLoop, 400);
+                }
+            }
+            setTimeout(typeLoop, isDeleting ? 28 : 55);
+        }
+        typeLoop();
+
+        /* 2. 动态星空与微粒连线动画 */
+        const canvas = document.getElementById("starfield");
+        const ctx = canvas.getContext("2d");
+        let width, height, particles = [];
+
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+        window.addEventListener("resize", resize);
+        resize();
+
+        const particleCount = Math.min(70, Math.floor((width * height) / 16000));
+        for (let i = 0; i < particleCount; i++) {
+            particles.push({
+                x: Math.random() * width,
+                y: Math.random() * height,
+                vx: (Math.random() - 0.5) * 0.6,
+                vy: (Math.random() - 0.5) * 0.6,
+                r: Math.random() * 1.8 + 0.6,
+                color: Math.random() > 0.4 ? "rgba(0, 243, 255, 0.7)" : "rgba(157, 78, 221, 0.7)"
+            });
+        }
+
+        function animateStars() {
+            ctx.clearRect(0, 0, width, height);
+            for (let i = 0; i < particles.length; i++) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                if (p.x < 0 || p.x > width) p.vx *= -1;
+                if (p.y < 0 || p.y > height) p.vy *= -1;
+
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                ctx.fillStyle = p.color;
+                ctx.fill();
+
+                for (let j = i + 1; j < particles.length; j++) {
+                    const p2 = particles[j];
+                    const dist = Math.hypot(p.x - p2.x, p.y - p2.y);
+                    if (dist < 120) {
+                        ctx.beginPath();
+                        ctx.moveTo(p.x, p.y);
+                        ctx.lineTo(p2.x, p2.y);
+                        ctx.strokeStyle = `rgba(0, 243, 255, ${0.14 * (1 - dist / 120)})`;
+                        ctx.lineWidth = 0.7;
+                        ctx.stroke();
+                    }
+                }
+            }
+            requestAnimationFrame(animateStars);
+        }
+        animateStars();
+    </script>
+</body>
+</html>
