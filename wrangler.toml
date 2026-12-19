@@ -1,5 +1,6 @@
 # wrangler.toml
 name = "alan-main"
+compatibility_date = "2026-12-19"
 
 [assets]
 directory = "."          # 存放 index.html, style.css, 404.html 的文件夹
