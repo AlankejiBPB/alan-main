@@ -1,0 +1,6 @@
+# wrangler.toml
+name = "alan-main"
+
+[assets]
+directory = "."          # 存放 index.html, style.css, 404.html 的文件夹
+not_found_handling = "404-page" # 核心配置：找不到页面时自动返回 404.html
