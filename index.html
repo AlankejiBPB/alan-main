@@ -1,57 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-        <form id="ajax-form">
-  <input type="email" name="email" placeholder="邮箱" required />
-  <div id="turnstile-container"></div>
-  <button type="submit">发送</button>
-</form>
-
-<script>
-  let turnstileWidgetId = null;
-  let currentToken = '';
-
-  window.onTurnstileLoad = function () {
-    turnstileWidgetId = turnstile.render('#turnstile-container', {
-      sitekey: '0x4AAAAAAHAr5RKB6HgPihS3',
-      theme: 'dark', // 'light' | 'dark' | 'auto'
-      callback: function (token) {
-        currentToken = token;
-      },
-      'expired-callback': function () {
-        currentToken = '';
-      },
-      'error-callback': function () {
-        currentToken = '';
-      }
-    });
-  };
-
-  document.getElementById('ajax-form').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    if (!currentToken) {
-      alert('请先完成人机验证');
-      return;
-    }
-
-    const formData = new FormData(e.target);
-    formData.append('cf-turnstile-response', currentToken);
-
-    const res = await fetch('/api/submit', {
-      method: 'POST',
-      body: formData
-    });
-
-    // 验证用过一次后通常需要重置 widget
-    if (turnstileWidgetId !== null) {
-      turnstile.reset(turnstileWidgetId);
-      currentToken = '';
-    }
-
-    console.log(await res.json());
-  });
-</script>
-<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onTurnstileLoad&render=explicit" async defer></script>
         <link rel="stylesheet" href="https://alankejibpb.github.io/css/style.css">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
