@@ -4,7 +4,7 @@
     <link rel="stylesheet" href="https://alankejibpb.github.io/css/style.css">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>阿蓝小站 · 星际中转站</title>
+    <title>阿蓝小站</title>
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Noto+Sans+SC:wght@300;400;700&display=swap" rel="stylesheet">
     <style>
         /* 背景动态字符 + 文字环绕层 */
@@ -283,12 +283,12 @@
 
         <header class="hero-header">
             <div class="status-badge">
-                <span class="pulse-dot"></span> ORBITAL HUB // 星际中转站 ONLINE
+                <span class="pulse-dot"></span> SYSTEM ONLINE // ORBITAL HUB 
             </div>
             <h1 class="main-title" data-text="NEXUS TERMINAL">阿蓝小站</h1>
-            <p class="subtitle">探索代码边界 · 构建数字宇宙 · 跃迁至下一星域</p>
+            <p class="subtitle">深空航站索引 · 空间坍缩 · 一键跃迁目的地</p>
             <div class="station-hud" aria-label="空间站实时航标">
-                <span class="station-hud-item"><span class="dot"></span> 泊位: DOCK-07</span>
+                <span class="station-hud-item"><span class="dot"></span> 泊位: DOCK-01</span>
                 <span class="station-hud-sep">|</span>
                 <span class="station-hud-item"><span class="dot dot-purple"></span> 跃迁通道: 正常</span>
                 <span class="station-hud-sep">|</span>
@@ -301,7 +301,7 @@
         <section class="card-section" id="projects">
             <div class="section-header">
                 <span class="section-icon">❖</span>
-                <h2>NETWORK MODULE // 跃迁航线</h2>
+                <h2>CHOOSE DESTINATION // 选择目的地</h2>
                 <div class="section-line"></div>
             </div>
 
@@ -320,33 +320,11 @@
             </div>
         </section>
 
-        <section class="card-section" id="skills">
-            <div class="section-header">
-                <span class="section-icon">◈</span>
-                <h2>GAMING PART // 娱乐甲板</h2>
-                <div class="section-line"></div>
-            </div>
-
-            <div class="cards-grid">
-                <article class="sci-card">
-                    <div class="card-top">
-                        <span class="card-tag">STEAM / 插件</span>
-                        <span class="card-id">#01</span>
-                    </div>
-                    <h3 class="card-title">Steam 学习脚本</h3>
-                    <p class="card-desc">通过调试接口给 Steam 安装插件，修改内核级设置，优化游戏体验。</p>
-                    <div class="card-footer">
-                        <a href="https://alan.xx.kg/steamlearning/Steam学习脚本.ps1" class="neo-btn">一键下载 ↓</a>
-                    </div>
-                </article>
-            </div>
-        </section>
-
         <!-- ==================== 分区三：Cloudflare 用量监控（全量指标分层版） ==================== -->
         <section class="card-section usage-section" id="cf-usage">
             <div class="section-header">
                 <span class="section-icon">⚡</span>
-                <h2>TELEMETRY // 空间站能源与遥测</h2>
+                <h2>TELEMETRY // 能源遥测</h2>
                 <div class="section-line"></div>
             </div>
 
@@ -368,7 +346,7 @@
                         <div class="usage-bar"><span id="bar-total"></span></div>
                     </div>
                     <div class="usage-hero">
-                        <div class="usage-hero-label">累计存储 (D1 + KV + R2)</div>
+                        <div class="usage-hero-label">累计存储</div>
                         <div class="usage-hero-value" id="kpi-storage-sum">--</div>
                         <div class="usage-caption" id="kpi-storage-sum-sub">等待数据</div>
                         <div class="usage-bar"><span id="bar-storage-sum"></span></div>
@@ -381,7 +359,7 @@
                 <!-- 3. 辅助摘要（不含 RefreshStats 调试字段） -->
                 <div class="usage-footnote">
                     <span id="usage-msg">状态说明：--</span>
-                    <span id="usage-note">每 60 秒自动校准</span>
+                    <span id="usage-note">自动校准运行中</span>
                 </div>
             </article>
         </section>
@@ -675,7 +653,7 @@
                     : "--";
                 $("usage-updated").textContent = `更新于 ${updatedAt}`;
                 $("usage-msg").textContent = data.msg || "状态正常";
-                $("usage-note").textContent = "已展示全部配额与资源指标 · 每 60 秒自动校准";
+                $("usage-note").textContent = "已获取全部配额与资源指标 · 自动校准运行中";
                 $("usage-status").textContent = data.success === false ? "DEGRADED" : "ONLINE";
             }
 
