@@ -56,31 +56,66 @@
             font-weight: 900;
             line-height: 1.15;
         }
-        /* 层级 2：核心分项三栏 */
-        .usage-secondary {
+        /* 层级 2：资源分块（D1 / KV / R2） */
+        .usage-resources {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-            gap: 0.95rem;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1rem;
         }
-        .usage-subcard {
-            padding: 1rem 1.15rem;
-            border-radius: 14px;
+        .usage-res-panel {
+            padding: 1.1rem 1.2rem;
+            border-radius: 16px;
             background: rgba(255, 255, 255, 0.03);
             border: 1px solid rgba(255, 255, 255, 0.08);
         }
-        .usage-subcard-label {
-            font-size: 0.78rem;
-            opacity: 0.72;
-            margin-bottom: 0.35rem;
+        .usage-res-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            margin-bottom: 0.85rem;
+            padding-bottom: 0.55rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
         }
-        .usage-subcard-value {
-            font-family: 'Orbitron', monospace;
-            font-size: 1.2rem;
+        .usage-res-title {
+            font-family: 'Orbitron', 'Noto Sans SC', sans-serif;
+            font-size: 0.95rem;
             font-weight: 700;
         }
+        .usage-res-period {
+            font-size: 0.72rem;
+            padding: 0.15rem 0.5rem;
+            border-radius: 999px;
+            background: rgba(0, 240, 255, 0.12);
+            border: 1px solid rgba(0, 240, 255, 0.28);
+            opacity: 0.9;
+        }
+        .usage-item {
+            margin-bottom: 0.75rem;
+        }
+        .usage-item:last-child {
+            margin-bottom: 0;
+        }
+        .usage-item-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 0.5rem;
+            font-size: 0.8rem;
+        }
+        .usage-item-name {
+            opacity: 0.78;
+        }
+        .usage-item-val {
+            font-family: 'Orbitron', monospace;
+            font-weight: 700;
+            font-size: 0.82rem;
+            white-space: nowrap;
+        }
         .usage-bar {
-            margin-top: 0.65rem;
-            height: 6px;
+            margin-top: 0.35rem;
+            height: 5px;
             border-radius: 999px;
             background: rgba(255, 255, 255, 0.1);
             overflow: hidden;
@@ -93,6 +128,20 @@
             background: linear-gradient(90deg, #00f0ff, #7b61ff);
             transition: width 0.45s ease;
         }
+        .usage-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.45rem;
+            margin-top: 0.8rem;
+        }
+        .usage-tag-pill {
+            font-size: 0.72rem;
+            padding: 0.2rem 0.55rem;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            opacity: 0.85;
+        }
         .usage-caption {
             margin-top: 0.45rem;
             font-size: 0.76rem;
@@ -100,7 +149,7 @@
         }
         /* 层级 3：底部轻量备注 */
         .usage-footnote {
-            margin-top: 1.15rem;
+            margin-top: 1.1rem;
             padding-top: 0.9rem;
             border-top: 1px solid rgba(255, 255, 255, 0.08);
             display: flex;
@@ -108,7 +157,7 @@
             justify-content: space-between;
             gap: 0.5rem;
             font-size: 0.78rem;
-            opacity: 0.7;
+            opacity: 0.72;
         }
     </style>
 </head>
@@ -171,7 +220,7 @@
             </div>
         </section>
 
-        <!-- ==================== 分区三：Cloudflare 用量监控（分层精简版） ==================== -->
+        <!-- ==================== 分区三：Cloudflare 用量监控（全量指标分层版） ==================== -->
         <section class="card-section usage-section" id="cf-usage">
             <div class="section-header">
                 <span class="section-icon">⚡</span>
@@ -191,44 +240,25 @@
                 <!-- 1. 主焦点 -->
                 <div class="usage-primary">
                     <div class="usage-hero">
-                        <div class="usage-hero-label">请求总量</div>
-                        <div class="usage-hero-value" id="kpi-requests">--</div>
-                        <div class="usage-caption" id="kpi-requests-sub">等待数据</div>
-                        <div class="usage-bar"><span id="bar-requests"></span></div>
+                        <div class="usage-hero-label">请求总量 (TOTAL)</div>
+                        <div class="usage-hero-value" id="kpi-total">--</div>
+                        <div class="usage-caption" id="kpi-total-sub">等待数据</div>
+                        <div class="usage-bar"><span id="bar-total"></span></div>
                     </div>
                     <div class="usage-hero">
-                        <div class="usage-hero-label">D1 日读行数</div>
-                        <div class="usage-hero-value" id="kpi-bandwidth">--</div>
-                        <div class="usage-caption" id="kpi-bandwidth-sub">等待数据</div>
-                        <div class="usage-bar"><span id="bar-bandwidth"></span></div>
+                        <div class="usage-hero-label">累计存储 (D1 + KV + R2)</div>
+                        <div class="usage-hero-value" id="kpi-storage-sum">--</div>
+                        <div class="usage-caption" id="kpi-storage-sum-sub">等待数据</div>
+                        <div class="usage-bar"><span id="bar-storage-sum"></span></div>
                     </div>
                 </div>
 
-                <!-- 2. 核心分项（仅保留 3 项关键资源） -->
-                <div class="usage-secondary">
-                    <div class="usage-subcard">
-                        <div class="usage-subcard-label">D1 查询</div>
-                        <div class="usage-subcard-value" id="kpi-compute">--</div>
-                        <div class="usage-caption" id="kpi-compute-sub">--</div>
-                        <div class="usage-bar"><span id="bar-compute"></span></div>
-                    </div>
-                    <div class="usage-subcard">
-                        <div class="usage-subcard-label">KV 存储</div>
-                        <div class="usage-subcard-value" id="kpi-kv">--</div>
-                        <div class="usage-caption" id="kpi-kv-sub">--</div>
-                        <div class="usage-bar"><span id="bar-kv"></span></div>
-                    </div>
-                    <div class="usage-subcard">
-                        <div class="usage-subcard-label">总存储</div>
-                        <div class="usage-subcard-value" id="kpi-storage">--</div>
-                        <div class="usage-caption" id="kpi-storage-sub">--</div>
-                        <div class="usage-bar"><span id="bar-storage"></span></div>
-                    </div>
-                </div>
+                <!-- 2. 资源分块（D1 / KV / R2 完整指标） -->
+                <div class="usage-resources" id="usage-resources"></div>
 
-                <!-- 3. 辅助摘要 -->
+                <!-- 3. 辅助摘要（不含 RefreshStats 调试字段） -->
                 <div class="usage-footnote">
-                    <span id="usage-period">统计周期：当期</span>
+                    <span id="usage-msg">状态说明：--</span>
                     <span id="usage-note">每 60 秒自动校准</span>
                 </div>
             </article>
@@ -294,51 +324,125 @@
                     ? Math.min(100, (used / limit) * 100)
                     : 0;
 
+            const esc = (s) => String(s)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+
+            function quotaItem(label, used, limit, isBytes = false) {
+                const u = Number(used ?? 0);
+                const hasLimit = typeof limit === "number" && limit > 0;
+                const p = hasLimit ? pct(u, limit) : 0;
+                const valText = hasLimit
+                    ? `${isBytes ? fmtBytes(u) : fmtNum(u)} / ${isBytes ? fmtBytes(limit) : fmtNum(limit)}`
+                    : (isBytes ? fmtBytes(u) : fmtNum(u));
+
+                return `
+                    <div class="usage-item">
+                        <div class="usage-item-top">
+                            <span class="usage-item-name">${esc(label)}</span>
+                            <span class="usage-item-val">${esc(valText)}${hasLimit ? ` (${p.toFixed(2)}%)` : ""}</span>
+                        </div>
+                        <div class="usage-bar"><span style="width:${hasLimit ? p.toFixed(1) : 0}%"></span></div>
+                    </div>
+                `;
+            }
+
+            function renderResources(res) {
+                const d1 = res.d1 || {};
+                const kv = res.kv || {};
+                const r2 = res.r2 || {};
+
+                const d1Html = `
+                    <article class="usage-res-panel">
+                        <div class="usage-res-head">
+                            <span class="usage-res-title">D1 数据库</span>
+                            <span class="usage-res-period">周期: ${esc(d1.period || "--")}</span>
+                        </div>
+                        ${quotaItem("读取行数", d1.rowsRead, d1.rowsReadLimit)}
+                        ${quotaItem("写入行数", d1.rowsWritten, d1.rowsWrittenLimit)}
+                        ${quotaItem("存储空间", d1.storageBytes, d1.storageLimitBytes, true)}
+                        <div class="usage-tags">
+                            <span class="usage-tag-pill">读查询 ${fmtNum(d1.readQueries ?? 0)}</span>
+                            <span class="usage-tag-pill">写查询 ${fmtNum(d1.writeQueries ?? 0)}</span>
+                            <span class="usage-tag-pill">数据库 ${fmtNum(d1.databases ?? 0)}</span>
+                        </div>
+                    </article>
+                `;
+
+                const kvHtml = `
+                    <article class="usage-res-panel">
+                        <div class="usage-res-head">
+                            <span class="usage-res-title">KV 存储</span>
+                            <span class="usage-res-period">周期: ${esc(kv.period || "--")}</span>
+                        </div>
+                        ${quotaItem("读取次数", kv.reads, kv.readsLimit)}
+                        ${quotaItem("写入次数", kv.writes, kv.writesLimit)}
+                        ${quotaItem("删除次数", kv.deletes, kv.deletesLimit)}
+                        ${quotaItem("列表次数", kv.lists, kv.listsLimit)}
+                        ${quotaItem("存储空间", kv.storageBytes, kv.storageLimitBytes, true)}
+                        <div class="usage-tags">
+                            <span class="usage-tag-pill">操作 ${fmtNum(kv.operations ?? 0)}</span>
+                            <span class="usage-tag-pill">键 ${fmtNum(kv.keys ?? 0)}</span>
+                            <span class="usage-tag-pill">命名空间 ${fmtNum(kv.namespaces ?? 0)}</span>
+                        </div>
+                    </article>
+                `;
+
+                const r2Html = `
+                    <article class="usage-res-panel">
+                        <div class="usage-res-head">
+                            <span class="usage-res-title">R2 对象存储</span>
+                            <span class="usage-res-period">周期: ${esc(r2.period || "--")}</span>
+                        </div>
+                        ${quotaItem("Class A 操作", r2.classA, r2.classALimit)}
+                        ${quotaItem("Class B 操作", r2.classB, r2.classBLimit)}
+                        ${quotaItem("存储空间", r2.storageBytes, r2.storageLimitBytes, true)}
+                        <div class="usage-tags">
+                            <span class="usage-tag-pill">免费 ${fmtNum(r2.free ?? 0)}</span>
+                            <span class="usage-tag-pill">其他 ${fmtNum(r2.other ?? 0)}</span>
+                            <span class="usage-tag-pill">操作 ${fmtNum(r2.operations ?? 0)}</span>
+                            <span class="usage-tag-pill">对象 ${fmtNum(r2.objects ?? 0)}</span>
+                            <span class="usage-tag-pill">存储桶 ${fmtNum(r2.buckets ?? 0)}</span>
+                        </div>
+                    </article>
+                `;
+
+                $("usage-resources").innerHTML = d1Html + kvHtml + r2Html;
+            }
+
             function paint(data) {
                 const res = data.resources || {};
                 const d1 = res.d1 || {};
                 const kv = res.kv || {};
                 const r2 = res.r2 || {};
 
-                // 1. 主焦点：总请求配额 & Workers/Pages 构成
-                const total = Number(data.total ?? data.workers ?? 0);
-                const max = Number(data.max ?? 100000);
+                // 1. 主焦点
+                const total = Number(data.total ?? 0);
+                const max = Number(data.max ?? 0);
                 const totalPct = pct(total, max);
-                $("kpi-requests").textContent = fmtNum(total);
-                $("kpi-requests-sub").textContent = `限额 ${fmtNum(max)} (${totalPct.toFixed(2)}%) · Workers ${fmtNum(data.workers ?? 0)} / Pages ${fmtNum(data.pages ?? 0)}`;
-                $("bar-requests").style.width = `${totalPct.toFixed(1)}%`;
+                $("kpi-total").textContent = `${fmtNum(total)} / ${fmtNum(max)}`;
+                $("kpi-total-sub").textContent = `占限额 ${totalPct.toFixed(2)}% · Workers ${fmtNum(data.workers ?? 0)} · Pages ${fmtNum(data.pages ?? 0)}`;
+                $("bar-total").style.width = `${totalPct.toFixed(1)}%`;
 
-                // 1. 主焦点右侧：D1 每日读写主压力
-                const d1ReadPct = pct(d1.rowsRead, d1.rowsReadLimit);
-                $("kpi-bandwidth").textContent = fmtNum(d1.rowsRead ?? 0);
-                $("kpi-bandwidth-sub").textContent = `D1 日读行限额 ${fmtNum(d1.rowsReadLimit ?? 0)} (${d1ReadPct.toFixed(2)}%) · 写 ${fmtNum(d1.rowsWritten ?? 0)}`;
-                $("bar-bandwidth").style.width = `${d1ReadPct.toFixed(1)}%`;
+                const storeUsed = Number(d1.storageBytes ?? 0) + Number(kv.storageBytes ?? 0) + Number(r2.storageBytes ?? 0);
+                const storeLimit = Number(d1.storageLimitBytes ?? 0) + Number(kv.storageLimitBytes ?? 0) + Number(r2.storageLimitBytes ?? 0);
+                const storePct = pct(storeUsed, storeLimit);
+                $("kpi-storage-sum").textContent = fmtBytes(storeUsed);
+                $("kpi-storage-sum-sub").textContent = `存储限额合计 ${fmtBytes(storeLimit)} (${storePct.toFixed(2)}%)`;
+                $("bar-storage-sum").style.width = `${storePct.toFixed(1)}%`;
 
-                // 2. 次要分项：仅保留 D1 查询、KV 存储、总存储摘要
-                const d1StorePct = pct(d1.storageBytes, d1.storageLimitBytes);
-                $("kpi-compute").textContent = `${fmtNum(d1.readQueries ?? 0)} / ${fmtNum(d1.writeQueries ?? 0)}`;
-                $("kpi-compute-sub").textContent = `D1 读/写查询 · ${d1.databases ?? 0} 库`;
-                $("bar-compute").style.width = `${Math.min(100, d1StorePct * 10).toFixed(1)}%`;
-
-                const kvStorePct = pct(kv.storageBytes, kv.storageLimitBytes);
-                $("kpi-kv").textContent = fmtBytes(kv.storageBytes ?? 0);
-                $("kpi-kv-sub").textContent = `KV 存储 · ${kv.keys ?? 0} 键 / ${kv.namespaces ?? 0} 命名空间`;
-                $("bar-kv").style.width = `${Math.max(kv.storageBytes > 0 ? 2 : 0, kvStorePct).toFixed(1)}%`;
-
-                const totalStore = (d1.storageBytes || 0) + (kv.storageBytes || 0) + (r2.storageBytes || 0);
-                const totalStoreLimit = (d1.storageLimitBytes || 0) + (kv.storageLimitBytes || 0) + (r2.storageLimitBytes || 0);
-                const storePct = pct(totalStore, totalStoreLimit);
-                $("kpi-storage").textContent = fmtBytes(totalStore);
-                $("kpi-storage-sub").textContent = `D1 + KV + R2 累计 · R2 ${r2.objects ?? 0} 对象`;
-                $("bar-storage").style.width = `${Math.max(totalStore > 0 ? 2 : 0, storePct).toFixed(1)}%`;
+                // 2. 资源分块
+                renderResources(res);
 
                 // 3. 辅助摘要
                 const updatedAt = data.UpdateTime
                     ? new Date(Number(data.UpdateTime)).toLocaleString("zh-CN", { hour12: false })
                     : "--";
                 $("usage-updated").textContent = `更新于 ${updatedAt}`;
-                $("usage-period").textContent = `周期：请求/D1/KV 按日 · R2 按${r2.period === "month" ? "月" : (r2.period || "期")}`;
-                $("usage-note").textContent = data.RefreshStats?.cached ? "缓存命中 · 每 60s 同步" : "实时同步";
+                $("usage-msg").textContent = data.msg || "状态正常";
+                $("usage-note").textContent = "已展示全部配额与资源指标 · 每 60 秒自动校准";
                 $("usage-status").textContent = data.success === false ? "DEGRADED" : "ONLINE";
             }
 
