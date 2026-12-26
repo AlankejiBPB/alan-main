@@ -4,7 +4,7 @@
     <link rel="stylesheet" href="https://alankejibpb.github.io/css/style.css">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>阿蓝小站</title>
+    <title>阿蓝小站 · 星际中转站</title>
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Noto+Sans+SC:wght@300;400;700&display=swap" rel="stylesheet">
     <style>
         /* 背景动态字符 + 文字环绕层 */
@@ -20,19 +20,97 @@
         .container {
             position: relative;
             z-index: 1;
+            /* 缩减容器顶部留白 */
+            padding-top: 18px !important;
         }
 
-        /* 去掉顶部大卡片外观，恢复原始排版大小 */
+        /* 去掉顶部大卡片外观，缩减标题顶部与下方间距 */
         .container > .hero-header {
             background: transparent !important;
             border: none !important;
             box-shadow: none !important;
             backdrop-filter: none !important;
+            padding: 14px 16px 10px !important;
+            margin-bottom: 18px !important;
+            position: relative;
+        }
+        /* 星门轨道装饰环（不占布局空间） */
+        .hero-header::before {
+            content: "";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 240px;
+            height: 240px;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            border: 1px dashed rgba(0, 240, 255, 0.22);
+            pointer-events: none;
+            animation: stationOrbit 28s linear infinite;
+            z-index: -1;
+        }
+        @keyframes stationOrbit {
+            from { transform: translate(-50%, -50%) rotate(0deg); }
+            to { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+        .hero-header .status-badge {
+            margin-bottom: 10px !important;
+        }
+        .hero-header .main-title {
+            margin-bottom: 6px !important;
+        }
+        .hero-header .subtitle {
+            margin-bottom: 12px !important;
+        }
+
+        /* 星际中转站 HUD 状态条 */
+        .station-hud {
+            display: inline-flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 10px 18px;
+            padding: 7px 18px;
+            border-radius: 999px;
+            font-family: 'Orbitron', 'Noto Sans SC', monospace;
+            font-size: 0.72rem;
+            letter-spacing: 0.08em;
+            color: rgba(200, 230, 255, 0.85);
+            background: rgba(19, 22, 31, 0.55);
+            border: 1px solid rgba(0, 240, 255, 0.2);
+            box-shadow: inset 2px 2px 6px rgba(0, 0, 0, 0.45);
+        }
+        .station-hud-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .station-hud-item .dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #00f0ff;
+            box-shadow: 0 0 8px #00f0ff;
+        }
+        .station-hud-item .dot-purple {
+            background: #9d4edd;
+            box-shadow: 0 0 8px #9d4edd;
+        }
+        .station-hud-sep {
+            opacity: 0.3;
+        }
+
+        /* 略微收紧首个分区与标题的间距 */
+        .card-section {
+            margin-bottom: 48px !important;
+        }
+        .section-header {
+            margin-bottom: 20px !important;
         }
 
         .usage-section {
-            margin-top: 2.5rem;
-            margin-bottom: 2.5rem;
+            margin-top: 2.2rem;
+            margin-bottom: 2.2rem;
         }
         .usage-card {
             padding: 1.85rem;
@@ -182,6 +260,16 @@
             font-size: 0.78rem;
             opacity: 0.72;
         }
+
+        @media (max-width: 600px) {
+            .station-hud-sep {
+                display: none;
+            }
+            .station-hud {
+                border-radius: 16px;
+                padding: 8px 14px;
+            }
+        }
     </style>
 </head>
 <body>
@@ -195,16 +283,25 @@
 
         <header class="hero-header">
             <div class="status-badge">
-                <span class="pulse-dot"></span> SYSTEM ONLINE
+                <span class="pulse-dot"></span> ORBITAL HUB // 星际中转站 ONLINE
             </div>
             <h1 class="main-title" data-text="NEXUS TERMINAL">阿蓝小站</h1>
-            <p class="subtitle">探索代码边界 · 构建数字宇宙 · 展示个人思考</p>
+            <p class="subtitle">探索代码边界 · 构建数字宇宙 · 跃迁至下一星域</p>
+            <div class="station-hud" aria-label="空间站实时航标">
+                <span class="station-hud-item"><span class="dot"></span> 泊位: DOCK-07</span>
+                <span class="station-hud-sep">|</span>
+                <span class="station-hud-item"><span class="dot dot-purple"></span> 跃迁通道: 正常</span>
+                <span class="station-hud-sep">|</span>
+                <span class="station-hud-item" id="station-clock">UTC --:--:--</span>
+                <span class="station-hud-sep">|</span>
+                <span class="station-hud-item">频段: ALAN.XX.KG</span>
+            </div>
         </header>
 
         <section class="card-section" id="projects">
             <div class="section-header">
                 <span class="section-icon">❖</span>
-                <h2>NETWORK MODULE // 网络模块</h2>
+                <h2>NETWORK MODULE // 跃迁航线</h2>
                 <div class="section-line"></div>
             </div>
 
@@ -226,7 +323,7 @@
         <section class="card-section" id="skills">
             <div class="section-header">
                 <span class="section-icon">◈</span>
-                <h2>GAMING PART // 游戏分区</h2>
+                <h2>GAMING PART // 娱乐甲板</h2>
                 <div class="section-line"></div>
             </div>
 
@@ -249,7 +346,7 @@
         <section class="card-section usage-section" id="cf-usage">
             <div class="section-header">
                 <span class="section-icon">⚡</span>
-                <h2>TELEMETRY // CLOUDFLARE 用量遥测</h2>
+                <h2>TELEMETRY // 空间站能源与遥测</h2>
                 <div class="section-line"></div>
             </div>
 
@@ -323,15 +420,28 @@
     </div>
 
     <script>
-        /* 背景层：低对比度文字环绕动态字符（不影响可读性与点击） */
+        /* 星际中转站 UTC 实时时钟 */
+        (function () {
+            const clockEl = document.getElementById("station-clock");
+            if (!clockEl) return;
+            function updateClock() {
+                const now = new Date();
+                const utc = now.toISOString().substring(11, 19);
+                clockEl.textContent = `UTC ${utc}`;
+            }
+            updateClock();
+            setInterval(updateClock, 1000);
+        })();
+
+        /* 背景层：低对比度文字环绕动态字符 + 星际中转站航标词汇 */
         (function () {
             const canvas = document.getElementById("ambient-field");
             if (!canvas) return;
             const ctx = canvas.getContext("2d");
             const glyphs = "01アイウエオカキクケコ◈❖⚡∆∑Ω/\\<>{}[]NEXUS";
             const phrases = [
-                "探索代码边界", "构建数字宇宙", "CLOUDFLARE TELEMETRY",
-                "D1 · KV · R2", "ALAN.XX.KG", "SIGNAL SYNC"
+                "星际中转站", "WARP GATE 07", "探索代码边界",
+                "ORBITAL HUB", "D1 · KV · R2", "ALAN.XX.KG", "SIGNAL SYNC"
             ];
 
             let w = 0, h = 0, dpr = 1;
@@ -373,7 +483,6 @@
                 tick++;
                 ctx.clearRect(0, 0, w, h);
 
-                // 动态字符流
                 for (const s of streams) {
                     s.y += s.speed;
                     if (s.y > h + 24) {
@@ -389,7 +498,6 @@
                     ctx.fillText(s.glyph, s.x + sway, s.y);
                 }
 
-                // 文字环绕动态字符
                 for (const o of orbits) {
                     o.angle += o.speed;
                     const chars = Array.from(o.text);
@@ -411,7 +519,6 @@
                         ctx.restore();
                     });
 
-                    // 环心跳动字符
                     const coreChar = glyphs[(tick + Math.floor(o.cx)) % glyphs.length];
                     ctx.font = '700 14px "Orbitron", monospace';
                     ctx.fillStyle = "rgba(123, 97, 255, 0.14)";
