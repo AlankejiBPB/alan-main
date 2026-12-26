@@ -7,31 +7,27 @@
     <title>阿蓝小站</title>
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Noto+Sans+SC:wght@300;400;700&display=swap" rel="stylesheet">
     <style>
-        /* 收紧顶部大卡片尺寸（使用 !important 覆盖外链 style.css 中的大间距/字号） */
+        /* 背景动态字符 + 文字环绕层 */
+        #ambient-field {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+            opacity: 0.72;
+        }
+        .container {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* 去掉顶部大卡片外观，恢复原始排版大小 */
         .container > .hero-header {
-            padding: 22px 24px !important;
-            margin-bottom: 32px !important;
-            border-radius: 20px !important;
-        }
-        .hero-header .status-badge {
-            padding: 4px 12px !important;
-            margin-bottom: 10px !important;
-            font-size: 0.72rem !important;
-        }
-        .hero-header .main-title {
-            font-size: clamp(1.6rem, 3.2vw, 2.35rem) !important;
-            letter-spacing: 2px !important;
-            margin-bottom: 6px !important;
-        }
-        .hero-header .subtitle {
-            font-size: 0.9rem !important;
-            letter-spacing: 0.8px !important;
-        }
-        @media (max-width: 600px) {
-            .container > .hero-header {
-                padding: 18px 16px !important;
-                margin-bottom: 24px !important;
-            }
+            background: transparent !important;
+            border: none !important;
+            box-shadow: none !important;
+            backdrop-filter: none !important;
         }
 
         .usage-section {
@@ -190,6 +186,8 @@
 </head>
 <body>
 
+    <canvas id="ambient-field" aria-hidden="true"></canvas>
+
     <div class="bg-glow glow-1"></div>
     <div class="bg-glow glow-2"></div>
 
@@ -325,6 +323,110 @@
     </div>
 
     <script>
+        /* 背景层：低对比度文字环绕动态字符（不影响可读性与点击） */
+        (function () {
+            const canvas = document.getElementById("ambient-field");
+            if (!canvas) return;
+            const ctx = canvas.getContext("2d");
+            const glyphs = "01アイウエオカキクケコ◈❖⚡∆∑Ω/\\<>{}[]NEXUS";
+            const phrases = [
+                "探索代码边界", "构建数字宇宙", "CLOUDFLARE TELEMETRY",
+                "D1 · KV · R2", "ALAN.XX.KG", "SIGNAL SYNC"
+            ];
+
+            let w = 0, h = 0, dpr = 1;
+            let streams = [];
+            let orbits = [];
+
+            function initField() {
+                dpr = Math.min(window.devicePixelRatio || 1, 2);
+                w = window.innerWidth;
+                h = window.innerHeight;
+                canvas.width = Math.floor(w * dpr);
+                canvas.height = Math.floor(h * dpr);
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+                const colWidth = 34;
+                const count = Math.max(8, Math.floor(w / colWidth));
+                streams = Array.from({ length: count }, (_, i) => ({
+                    x: i * colWidth + colWidth * 0.5,
+                    y: Math.random() * h,
+                    speed: 0.45 + Math.random() * 0.9,
+                    size: 13 + Math.floor(Math.random() * 4),
+                    phase: Math.random() * Math.PI * 2,
+                    glyph: glyphs[Math.floor(Math.random() * glyphs.length)]
+                }));
+
+                const ringCount = Math.max(3, Math.min(7, Math.floor(w / 280)));
+                orbits = Array.from({ length: ringCount }, (_, i) => ({
+                    cx: ((i + 0.5) / ringCount) * w,
+                    cy: ((i % 2 === 0 ? 0.28 : 0.72) * h),
+                    radius: 68 + (i % 3) * 34,
+                    angle: Math.random() * Math.PI * 2,
+                    speed: (i % 2 === 0 ? 1 : -1) * (0.004 + Math.random() * 0.004),
+                    text: phrases[i % phrases.length]
+                }));
+            }
+
+            let tick = 0;
+            function frame() {
+                tick++;
+                ctx.clearRect(0, 0, w, h);
+
+                // 动态字符流
+                for (const s of streams) {
+                    s.y += s.speed;
+                    if (s.y > h + 24) {
+                        s.y = -24;
+                        s.glyph = glyphs[Math.floor(Math.random() * glyphs.length)];
+                    }
+                    if (tick % 38 === 0 && Math.random() < 0.14) {
+                        s.glyph = glyphs[Math.floor(Math.random() * glyphs.length)];
+                    }
+                    const sway = Math.sin(tick * 0.015 + s.phase) * 6;
+                    ctx.font = `500 ${s.size}px "Orbitron", "Noto Sans SC", monospace`;
+                    ctx.fillStyle = "rgba(0, 240, 255, 0.075)";
+                    ctx.fillText(s.glyph, s.x + sway, s.y);
+                }
+
+                // 文字环绕动态字符
+                for (const o of orbits) {
+                    o.angle += o.speed;
+                    const chars = Array.from(o.text);
+                    const step = (Math.PI * 2) / chars.length;
+
+                    ctx.font = '600 12px "Noto Sans SC", "Orbitron", sans-serif';
+                    ctx.textAlign = "center";
+                    ctx.textBaseline = "middle";
+
+                    chars.forEach((ch, idx) => {
+                        const theta = o.angle + idx * step;
+                        const x = o.cx + Math.cos(theta) * o.radius;
+                        const y = o.cy + Math.sin(theta) * o.radius;
+                        ctx.save();
+                        ctx.translate(x, y);
+                        ctx.rotate(theta + Math.PI / 2);
+                        ctx.fillStyle = "rgba(160, 195, 255, 0.14)";
+                        ctx.fillText(ch, 0, 0);
+                        ctx.restore();
+                    });
+
+                    // 环心跳动字符
+                    const coreChar = glyphs[(tick + Math.floor(o.cx)) % glyphs.length];
+                    ctx.font = '700 14px "Orbitron", monospace';
+                    ctx.fillStyle = "rgba(123, 97, 255, 0.14)";
+                    ctx.fillText(coreChar, o.cx, o.cy);
+                }
+
+                requestAnimationFrame(frame);
+            }
+
+            window.addEventListener("resize", initField, { passive: true });
+            initField();
+            requestAnimationFrame(frame);
+        })();
+
+        /* Cloudflare 用量遥测同步 */
         (function () {
             const USAGE_URL = "https://available.alan.xx.kg/usage.json?token=e176f397e71aaf8d1b4517644cacf23e";
             const REFRESH_MS = 60000;
@@ -445,7 +547,6 @@
                 const kv = res.kv || {};
                 const r2 = res.r2 || {};
 
-                // 1. 主焦点
                 const total = Number(data.total ?? 0);
                 const max = Number(data.max ?? 0);
                 const totalPct = pct(total, max);
@@ -460,10 +561,8 @@
                 $("kpi-storage-sum-sub").textContent = `存储限额合计 ${fmtBytes(storeLimit)} (${storePct.toFixed(2)}%)`;
                 $("bar-storage-sum").style.width = `${storePct.toFixed(1)}%`;
 
-                // 2. 资源分块
                 renderResources(res);
 
-                // 3. 辅助摘要
                 const updatedAt = data.UpdateTime
                     ? new Date(Number(data.UpdateTime)).toLocaleString("zh-CN", { hour12: false })
                     : "--";
