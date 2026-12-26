@@ -1,12 +1,100 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-        <link rel="stylesheet" href="https://alankejibpb.github.io/css/style.css">
+    <link rel="stylesheet" href="https://alankejibpb.github.io/css/style.css">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>阿蓝小站</title>
     <!-- 引入现代科幻感字体 (可选，无网络时会自动回退到系统无衬线字体) -->
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Noto+Sans+SC:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        /* 仅补充监控大卡片的布局与微调，与外链 style.css 保持一致 */
+        .usage-section {
+            margin-top: 2.5rem;
+            margin-bottom: 2.5rem;
+        }
+        .usage-card {
+            padding: 1.75rem;
+            border-radius: 20px;
+        }
+        .usage-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            margin-bottom: 1.25rem;
+        }
+        .usage-meta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 0.875rem;
+            opacity: 0.85;
+        }
+        .usage-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 1rem;
+        }
+        .usage-metric {
+            padding: 1rem 1.1rem;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .usage-metric-label {
+            font-size: 0.8rem;
+            opacity: 0.75;
+            margin-bottom: 0.35rem;
+        }
+        .usage-metric-value {
+            font-family: 'Orbitron', monospace;
+            font-size: 1.35rem;
+            font-weight: 700;
+            line-height: 1.25;
+        }
+        .usage-metric-sub {
+            margin-top: 0.45rem;
+            font-size: 0.78rem;
+            opacity: 0.72;
+        }
+        .usage-bar {
+            margin-top: 0.5rem;
+            height: 6px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.1);
+            overflow: hidden;
+        }
+        .usage-bar > span {
+            display: block;
+            height: 100%;
+            width: 0%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #00f0ff, #7b61ff);
+            transition: width 0.45s ease;
+        }
+        .usage-raw-wrap {
+            margin-top: 1.25rem;
+        }
+        .usage-raw-wrap summary {
+            cursor: pointer;
+            font-size: 0.85rem;
+            opacity: 0.8;
+            user-select: none;
+        }
+        .usage-raw {
+            margin-top: 0.6rem;
+            padding: 0.9rem 1rem;
+            border-radius: 12px;
+            background: rgba(0, 0, 0, 0.35);
+            font-size: 0.78rem;
+            line-height: 1.5;
+            overflow-x: auto;
+            max-height: 260px;
+        }
+    </style>
 </head>
 <body>
 
@@ -123,6 +211,57 @@
             </div>
         </section>
 
+        <!-- ==================== 分区三：Cloudflare 用量监控大卡片 ==================== -->
+        <section class="card-section usage-section" id="cf-usage">
+            <div class="section-header">
+                <span class="section-icon">⚡</span>
+                <h2>TELEMETRY // CLOUDFLARE 用量遥测</h2>
+                <div class="section-line"></div>
+            </div>
+
+            <article class="sci-card usage-card">
+                <div class="usage-toolbar">
+                    <div class="usage-meta">
+                        <span class="card-tag" id="usage-status">正在同步...</span>
+                        <span id="usage-updated">更新时间：--</span>
+                    </div>
+                    <button type="button" class="neo-btn" id="refresh-usage-btn">↻ 刷新用量</button>
+                </div>
+
+                <div class="usage-grid" id="usage-grid">
+                    <div class="usage-metric">
+                        <div class="usage-metric-label">请求总量 (Requests)</div>
+                        <div class="usage-metric-value">--</div>
+                        <div class="usage-metric-sub">等待遥测数据</div>
+                        <div class="usage-bar"><span></span></div>
+                    </div>
+                    <div class="usage-metric">
+                        <div class="usage-metric-label">带宽 / 流量 (Bandwidth)</div>
+                        <div class="usage-metric-value">--</div>
+                        <div class="usage-metric-sub">等待遥测数据</div>
+                        <div class="usage-bar"><span></span></div>
+                    </div>
+                    <div class="usage-metric">
+                        <div class="usage-metric-label">CPU / 时长 (Compute)</div>
+                        <div class="usage-metric-value">--</div>
+                        <div class="usage-metric-sub">等待遥测数据</div>
+                        <div class="usage-bar"><span></span></div>
+                    </div>
+                    <div class="usage-metric">
+                        <div class="usage-metric-label">存储 / KV / D1 / R2</div>
+                        <div class="usage-metric-value">--</div>
+                        <div class="usage-metric-sub">等待遥测数据</div>
+                        <div class="usage-bar"><span></span></div>
+                    </div>
+                </div>
+
+                <details class="usage-raw-wrap">
+                    <summary>查看原始 JSON 响应（便于核对字段）</summary>
+                    <pre class="usage-raw" id="usage-raw">加载中...</pre>
+                </details>
+            </article>
+        </section>
+
         <!-- ==================== 底部：关于与联系方式 ==================== -->
         <footer class="sci-footer" id="contact">
             <div class="footer-panel">
@@ -159,5 +298,159 @@
 
     </div>
 
+    <script>
+        (function () {
+            const USAGE_URL = "https://available.alan.xx.kg/usage.json?token=e176f397e71aaf8d1b4517644cacf23e";
+            const REFRESH_INTERVAL_MS = 60000;
+
+            const statusEl = document.getElementById("usage-status");
+            const updatedEl = document.getElementById("usage-updated");
+            const gridEl = document.getElementById("usage-grid");
+            const rawEl = document.getElementById("usage-raw");
+            const refreshBtn = document.getElementById("refresh-usage-btn");
+
+            const KNOWN_KEYS = new Set([
+                "updated", "updated_at", "timestamp", "time", "date", "period", "reset_at", "plan"
+            ]);
+
+            function formatNumber(n) {
+                if (typeof n !== "number" || !Number.isFinite(n)) return String(n ?? "--");
+                if (Math.abs(n) >= 1e9) return (n / 1e9).toFixed(2) + "B";
+                if (Math.abs(n) >= 1e6) return (n / 1e6).toFixed(2) + "M";
+                if (Math.abs(n) >= 1e4) return (n / 1e3).toFixed(1) + "K";
+                return n.toLocaleString("zh-CN");
+            }
+
+            function formatBytes(bytes) {
+                if (typeof bytes !== "number" || !Number.isFinite(bytes)) return "--";
+                const units = ["B", "KB", "MB", "GB", "TB", "PB"];
+                let val = bytes;
+                let idx = 0;
+                while (val >= 1024 && idx < units.length - 1) {
+                    val /= 1024;
+                    idx++;
+                }
+                return `${val.toFixed(idx === 0 ? 0 : 2)} ${units[idx]}`;
+            }
+
+            function humanizeKey(key) {
+                const map = {
+                    requests: "请求量",
+                    total_requests: "总请求量",
+                    bandwidth: "带宽流量",
+                    bytes: "传输字节",
+                    transfer: "流量传输",
+                    cpu_ms: "CPU 耗时 (ms)",
+                    duration: "运行时长",
+                    kv_reads: "KV 读取",
+                    kv_writes: "KV 写入",
+                    d1_reads: "D1 读取",
+                    d1_writes: "D1 写入",
+                    r2_storage: "R2 存储",
+                    storage: "存储用量",
+                    workers: "Workers 用量",
+                    pages: "Pages 用量"
+                };
+                const lower = key.toLowerCase();
+                return map[lower] || key.replace(/[_-]+/g, " ");
+            }
+
+            function flattenMetrics(obj, prefix = "", out = []) {
+                if (!obj || typeof obj !== "object") return out;
+                for (const [k, v] of Object.entries(obj)) {
+                    if (KNOWN_KEYS.has(k.toLowerCase())) continue;
+                    const path = prefix ? `${prefix}.${k}` : k;
+
+                    if (v && typeof v === "object" && !Array.isArray(v)) {
+                        const used = v.used ?? v.current ?? v.value ?? v.count ?? v.total;
+                        const limit = v.limit ?? v.quota ?? v.max ?? v.included;
+                        if (typeof used === "number") {
+                            const isByteField = /byte|bandwidth|storage|r2|transfer|size/i.test(path);
+                            const pct = typeof limit === "number" && limit > 0
+                                ? Math.min(100, (used / limit) * 100)
+                                : null;
+                            out.push({
+                                label: humanizeKey(k),
+                                value: isByteField ? formatBytes(used) : formatNumber(used),
+                                sub: typeof limit === "number"
+                                    ? `限额 ${isByteField ? formatBytes(limit) : formatNumber(limit)} (${pct.toFixed(1)}%)`
+                                    : path,
+                                pct
+                            });
+                            continue;
+                        }
+                        flattenMetrics(v, path, out);
+                    } else if (typeof v === "number" || typeof v === "boolean" || typeof v === "string") {
+                        const isByteField = /byte|bandwidth|storage|r2|transfer|size/i.test(path);
+                        out.push({
+                            label: humanizeKey(k),
+                            value: typeof v === "number"
+                                ? (isByteField ? formatBytes(v) : formatNumber(v))
+                                : String(v),
+                            sub: path,
+                            pct: null
+                        });
+                    }
+                }
+                return out;
+            }
+
+            function renderMetrics(payload) {
+                const source = payload && typeof payload === "object" && payload.data && typeof payload.data === "object"
+                    ? payload.data
+                    : payload;
+                const metrics = flattenMetrics(source);
+
+                if (!metrics.length) {
+                    gridEl.innerHTML = `<div class="usage-metric"><div class="usage-metric-label">状态</div><div class="usage-metric-value">无数值字段</div><div class="usage-metric-sub">请展开下方原始 JSON 查看</div></div>`;
+                    return;
+                }
+
+                gridEl.innerHTML = metrics.map((m) => `
+                    <div class="usage-metric">
+                        <div class="usage-metric-label">${escapeHtml(m.label)}</div>
+                        <div class="usage-metric-value">${escapeHtml(m.value)}</div>
+                        <div class="usage-metric-sub">${escapeHtml(m.sub)}</div>
+                        <div class="usage-bar"><span style="width:${m.pct !== null ? m.pct.toFixed(1) : 0}%"></span></div>
+                    </div>
+                `).join("");
+            }
+
+            function escapeHtml(str) {
+                return String(str)
+                    .replace(/&/g, "&amp;")
+                    .replace(/</g, "&lt;")
+                    .replace(/>/g, "&gt;")
+                    .replace(/"/g, "&quot;");
+            }
+
+            async function loadUsage() {
+                statusEl.textContent = "同步中...";
+                refreshBtn.disabled = true;
+                try {
+                    const sep = USAGE_URL.includes("?") ? "&" : "?";
+                    const res = await fetch(`${USAGE_URL}${sep}_t=${Date.now()}`, { cache: "no-store" });
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    const data = await res.json();
+
+                    renderMetrics(data);
+                    rawEl.textContent = JSON.stringify(data, null, 2);
+                    statusEl.textContent = "ONLINE // 已同步";
+                    const stamp = data.updated_at || data.updated || data.timestamp || new Date().toLocaleString("zh-CN");
+                    updatedEl.textContent = `更新时间：${stamp}`;
+                } catch (err) {
+                    statusEl.textContent = "OFFLINE // 拉取失败";
+                    updatedEl.textContent = `原因：${err.message}（若为跨域拦截，请在 usage.json 响应头加 Access-Control-Allow-Origin: *）`;
+                    rawEl.textContent = `请求失败: ${err.message}`;
+                } finally {
+                    refreshBtn.disabled = false;
+                }
+            }
+
+            refreshBtn.addEventListener("click", loadUsage);
+            loadUsage();
+            setInterval(loadUsage, REFRESH_INTERVAL_MS);
+        })();
+    </script>
 </body>
 </html>
