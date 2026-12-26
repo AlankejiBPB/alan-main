@@ -1,13 +1,61 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-    <link rel="stylesheet" href="https://alankejibpb.github.io/css/style.css">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>阿蓝小站</title>
+    <!-- 引入科幻字体 (无网络时自动回退系统字体) -->
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Noto+Sans+SC:wght@300;400;700&display=swap" rel="stylesheet">
     <style>
-        /* 背景动态字符 + 文字环绕层 */
+        /* ==================== 全局变量与基础设置 (来自 style.css，已修复 * 选择器) ==================== */
+        :root {
+            --bg-base: #13161f;          /* 深空底色 */
+            --surface: #181c28;          /* 拟物卡片表面色 */
+            --shadow-dark: #0b0d13;      /* 暗部深投影 */
+            --shadow-light: #23293b;     /* 亮部高光投影 */
+            --neon-cyan: #00f3ff;        /* 科幻主色调：霓虹青 */
+            --neon-purple: #9d4edd;      /* 科幻辅色调：星云紫 */
+            --text-main: #e2e8f0;        /* 主文字色 */
+            --text-muted: #8a99b5;       /* 次要文字色 */
+            --smooth-ease: cubic-bezier(0.23, 1, 0.32, 1); /* 丝滑缓动曲线 */
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-base);
+            color: var(--text-main);
+            font-family: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+            line-height: 1.6;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+            /* 细微的科幻网格背景纹理 */
+            background-image:
+                radial-gradient(rgba(0, 243, 255, 0.05) 1px, transparent 1px),
+                radial-gradient(rgba(157, 78, 221, 0.04) 1px, transparent 1px);
+            background-size: 40px 40px;
+            background-position: 0 0, 20px 20px;
+        }
+
+        /* ==================== 背景层级：星空粒子 / 字符环绕 / 光晕 / 雷达 (z-index: 0) ==================== */
+        #starfield {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
         #ambient-field {
             position: fixed;
             inset: 0;
@@ -15,26 +63,142 @@
             height: 100%;
             z-index: 0;
             pointer-events: none;
-            opacity: 0.72;
-        }
-        .container {
-            position: relative;
-            z-index: 1;
-            /* 缩减容器顶部留白 */
-            padding-top: 18px !important;
+            opacity: 0.65;
         }
 
-        /* 去掉顶部大卡片外观，缩减标题顶部与下方间距 */
-        .container > .hero-header {
-            background: transparent !important;
-            border: none !important;
-            box-shadow: none !important;
-            backdrop-filter: none !important;
-            padding: 14px 16px 10px !important;
-            margin-bottom: 18px !important;
+        /* ==================== 背景环境光晕 ==================== */
+        .bg-glow {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(120px);
+            z-index: 0;
+            opacity: 0.35;
+            pointer-events: none;
+            animation: floatGlow 12s infinite alternate ease-in-out;
+        }
+
+        .glow-1 {
+            width: 450px;
+            height: 450px;
+            background: var(--neon-cyan);
+            top: -100px;
+            left: -100px;
+        }
+
+        .glow-2 {
+            width: 500px;
+            height: 500px;
+            background: var(--neon-purple);
+            bottom: -150px;
+            right: -100px;
+            animation-delay: -6s;
+        }
+
+        @keyframes floatGlow {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(40px, 30px) scale(1.1); }
+        }
+
+        /* ==================== 旋转雷达脉冲背景环 ==================== */
+        .radar-wrapper {
+            position: fixed;
+            width: 680px;
+            height: 680px;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            z-index: 0;
+            pointer-events: none;
+            opacity: 0.22;
+        }
+
+        .radar-ring {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            border: 1px solid rgba(0, 243, 255, 0.32);
+            animation: radarPulse 4s cubic-bezier(0.1, 0.5, 0.2, 1) infinite;
+        }
+
+        .radar-ring:nth-child(2) {
+            animation-delay: 2s;
+        }
+
+        .radar-sweep {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            background: conic-gradient(from 0deg, transparent 75%, rgba(0, 243, 255, 0.25) 100%);
+            animation: radarSpin 5s linear infinite;
+        }
+
+        @keyframes radarPulse {
+            0% { transform: scale(0.3); opacity: 0.9; }
+            100% { transform: scale(1.2); opacity: 0; }
+        }
+
+        @keyframes radarSpin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* ==================== 全息屏幕扫描线与扫屏光带 (z-index: 1) ==================== */
+        .scanlines {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(
+                to bottom,
+                rgba(255, 255, 255, 0),
+                rgba(255, 255, 255, 0) 50%,
+                rgba(0, 0, 0, 0.15) 50%,
+                rgba(0, 0, 0, 0.15)
+            );
+            background-size: 100% 4px;
+            z-index: 1;
+            pointer-events: none;
+            opacity: 0.3;
+        }
+
+        .scan-beam {
+            position: fixed;
+            top: -100px;
+            left: 0;
+            width: 100%;
+            height: 100px;
+            background: linear-gradient(to bottom, transparent, rgba(0, 243, 255, 0.08), transparent);
+            z-index: 1;
+            pointer-events: none;
+            animation: beamSweep 6s linear infinite;
+        }
+
+        @keyframes beamSweep {
+            0% { transform: translateY(-100px); }
+            100% { transform: translateY(110vh); }
+        }
+
+        /* ==================== 主容器 (z-index: 2) ==================== */
+        .container {
+            position: relative;
+            z-index: 2;
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 18px 24px 40px;
+        }
+
+        /* ==================== 顶部大标题区域 (保持透明简洁原风格 + 星门轨道环) ==================== */
+        .hero-header {
+            text-align: center;
+            margin-bottom: 18px;
+            padding: 14px 16px 10px;
+            border-radius: 28px;
+            background: transparent;
+            box-shadow: none;
+            border: none;
+            backdrop-filter: none;
             position: relative;
         }
-        /* 星门轨道装饰环（不占布局空间） */
+
         .hero-header::before {
             content: "";
             position: absolute;
@@ -49,18 +213,61 @@
             animation: stationOrbit 28s linear infinite;
             z-index: -1;
         }
+
         @keyframes stationOrbit {
             from { transform: translate(-50%, -50%) rotate(0deg); }
             to { transform: translate(-50%, -50%) rotate(360deg); }
         }
-        .hero-header .status-badge {
-            margin-bottom: 10px !important;
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 16px;
+            border-radius: 50px;
+            font-family: 'Orbitron', monospace;
+            font-size: 0.78rem;
+            letter-spacing: 2px;
+            color: var(--neon-cyan);
+            background: var(--bg-base);
+            /* 新拟物内凹槽质感 */
+            box-shadow:
+                inset 4px 4px 8px var(--shadow-dark),
+                inset -4px -4px 8px var(--shadow-light);
+            margin-bottom: 10px;
         }
-        .hero-header .main-title {
-            margin-bottom: 6px !important;
+
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--neon-cyan);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--neon-cyan);
+            animation: pulse 2s infinite;
         }
-        .hero-header .subtitle {
-            margin-bottom: 12px !important;
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.4; transform: scale(0.8); }
+        }
+
+        .main-title {
+            font-family: 'Orbitron', 'Noto Sans SC', sans-serif;
+            font-size: clamp(2.4rem, 5vw, 4.2rem);
+            font-weight: 900;
+            letter-spacing: 4px;
+            background: linear-gradient(135deg, #ffffff 20%, var(--neon-cyan) 60%, var(--neon-purple) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 10px 30px rgba(0, 243, 255, 0.2);
+            margin-bottom: 6px;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 1.05rem;
+            letter-spacing: 1.5px;
+            margin-bottom: 12px;
         }
 
         /* 星际中转站 HUD 状态条 */
@@ -80,11 +287,13 @@
             border: 1px solid rgba(0, 240, 255, 0.2);
             box-shadow: inset 2px 2px 6px rgba(0, 0, 0, 0.45);
         }
+
         .station-hud-item {
             display: inline-flex;
             align-items: center;
             gap: 6px;
         }
+
         .station-hud-item .dot {
             width: 6px;
             height: 6px;
@@ -92,135 +301,412 @@
             background: #00f0ff;
             box-shadow: 0 0 8px #00f0ff;
         }
+
         .station-hud-item .dot-purple {
             background: #9d4edd;
             box-shadow: 0 0 8px #9d4edd;
         }
+
         .station-hud-sep {
             opacity: 0.3;
         }
 
-        /* 略微收紧首个分区与标题的间距 */
+        /* ==================== 分区标题样式 ==================== */
         .card-section {
-            margin-bottom: 48px !important;
-        }
-        .section-header {
-            margin-bottom: 20px !important;
+            margin-bottom: 42px;
         }
 
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 18px;
+            padding: 0 6px;
+        }
+
+        .section-icon {
+            color: var(--neon-cyan);
+            font-size: 1.3rem;
+            text-shadow: 0 0 12px var(--neon-cyan);
+        }
+
+        .section-header h2 {
+            font-family: 'Orbitron', 'Noto Sans SC', sans-serif;
+            font-size: 1.25rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            color: var(--text-main);
+            white-space: nowrap;
+        }
+
+        .section-line {
+            height: 2px;
+            flex-grow: 1;
+            background: linear-gradient(90deg, rgba(0, 243, 255, 0.4), transparent);
+            border-radius: 2px;
+        }
+
+        /* ==================== 卡片自适应网格布局 ==================== */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+            gap: 24px;
+        }
+
+        /* 科学上网卡片收窄且左对齐 */
+        #projects .cards-grid {
+            grid-template-columns: minmax(220px, 268px);
+            justify-content: start;
+        }
+
+        /* ==================== 拟物科幻卡片核心样式 ==================== */
+        .sci-card {
+            background: var(--surface);
+            border-radius: 20px;
+            padding: 20px 22px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            /* 核心拟物浮雕阴影 */
+            box-shadow:
+                10px 10px 20px var(--shadow-dark),
+                -8px -8px 18px var(--shadow-light),
+                inset 0 1px 1px rgba(255, 255, 255, 0.07);
+            transition: transform 0.45s var(--smooth-ease),
+                        box-shadow 0.45s var(--smooth-ease),
+                        border-color 0.45s var(--smooth-ease);
+        }
+
+        .sci-card:hover {
+            transform: translateY(-6px);
+            border-color: rgba(0, 243, 255, 0.35);
+            box-shadow:
+                14px 18px 30px var(--shadow-dark),
+                -8px -8px 20px var(--shadow-light),
+                0 0 25px rgba(0, 243, 255, 0.15),
+                inset 0 1px 2px rgba(0, 243, 255, 0.3);
+        }
+
+        #projects .sci-card {
+            width: 100%;
+            max-width: 268px;
+            padding: 15px 16px;
+            border-radius: 18px;
+            text-align: left;
+        }
+
+        .card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .card-tag {
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--neon-cyan);
+            padding: 5px 12px;
+            border-radius: 10px;
+            background: var(--bg-base);
+            /* 内凹标签质感 */
+            box-shadow:
+                inset 3px 3px 6px var(--shadow-dark),
+                inset -3px -3px 6px var(--shadow-light);
+        }
+
+        /* 确保“科学上网”标题与上方“GFW / 网络封锁”文字严格左对齐 */
+        #projects .card-title {
+            margin: 0 0 8px 0;
+            padding-left: 0;
+            text-align: left;
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: #ffffff;
+            transition: color 0.3s ease;
+        }
+
+        #projects .card-top .card-tag {
+            margin-left: 0;
+        }
+
+        #projects .card-desc {
+            margin: 0 0 16px 0;
+            text-align: left;
+            font-size: 0.88rem;
+            line-height: 1.55;
+        }
+
+        .card-id {
+            font-family: 'Orbitron', monospace;
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            opacity: 0.7;
+        }
+
+        .card-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: #ffffff;
+            transition: color 0.3s ease;
+        }
+
+        .sci-card:hover .card-title {
+            color: var(--neon-cyan);
+        }
+
+        .card-desc {
+            color: var(--text-muted);
+            font-size: 0.92rem;
+            margin-bottom: 18px;
+            flex-grow: 1;
+        }
+
+        /* ==================== 拟物物理按钮 & 404 扫光启动航线按钮 ==================== */
+        .card-footer {
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .neo-btn {
+            display: inline-block;
+            text-decoration: none;
+            color: var(--text-main);
+            font-size: 0.86rem;
+            font-weight: 600;
+            padding: 9px 18px;
+            border-radius: 12px;
+            background: var(--surface);
+            box-shadow:
+                5px 5px 10px var(--shadow-dark),
+                -4px -4px 10px var(--shadow-light);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            transition: all 0.3s var(--smooth-ease);
+        }
+
+        .neo-btn:hover {
+            color: var(--neon-cyan);
+            border-color: rgba(0, 243, 255, 0.3);
+            box-shadow:
+                6px 6px 12px var(--shadow-dark),
+                -4px -4px 10px var(--shadow-light),
+                0 0 12px rgba(0, 243, 255, 0.25);
+        }
+
+        .neo-btn:active {
+            transform: scale(0.97);
+            box-shadow:
+                inset 4px 4px 8px var(--shadow-dark),
+                inset -4px -4px 8px var(--shadow-light);
+        }
+
+        /* 仿 404 页的斜向扫光新拟物“启动航线”按钮 */
+        .launch-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            position: relative;
+            overflow: hidden;
+            text-decoration: none;
+            color: #ffffff;
+            font-family: 'Orbitron', 'Noto Sans SC', sans-serif;
+            font-size: 0.84rem;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            padding: 9px 20px;
+            border-radius: 14px;
+            background: var(--surface);
+            border: 1px solid rgba(0, 243, 255, 0.35);
+            box-shadow:
+                6px 6px 14px var(--shadow-dark),
+                -4px -4px 12px var(--shadow-light),
+                0 0 14px rgba(0, 243, 255, 0.15);
+            transition: all 0.35s var(--smooth-ease);
+        }
+
+        .launch-btn::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -120%;
+            width: 60%;
+            height: 100%;
+            background: linear-gradient(
+                120deg,
+                transparent,
+                rgba(0, 243, 255, 0.42),
+                rgba(157, 78, 221, 0.32),
+                transparent
+            );
+            transform: skewX(-25deg);
+            animation: btnShimmer 3.2s infinite;
+        }
+
+        @keyframes btnShimmer {
+            0% { left: -120%; }
+            45%, 100% { left: 160%; }
+        }
+
+        .launch-btn:hover {
+            transform: translateY(-3px) scale(1.03);
+            color: var(--neon-cyan);
+            border-color: var(--neon-cyan);
+            box-shadow:
+                8px 12px 20px var(--shadow-dark),
+                -4px -4px 14px var(--shadow-light),
+                0 0 24px rgba(0, 243, 255, 0.45);
+        }
+
+        .launch-btn:active {
+            transform: scale(0.96);
+            box-shadow:
+                inset 4px 4px 10px var(--shadow-dark),
+                inset -4px -4px 10px var(--shadow-light);
+        }
+
+        .launch-btn .btn-icon {
+            display: inline-block;
+            transition: transform 0.3s ease;
+        }
+
+        .launch-btn:hover .btn-icon {
+            transform: translateX(4px);
+        }
+
+        /* ==================== Cloudflare 遥测监控卡片 (更紧凑) ==================== */
         .usage-section {
-            margin-top: 2.2rem;
-            margin-bottom: 2.2rem;
+            margin-top: 1.8rem;
+            margin-bottom: 1.8rem;
         }
+
         .usage-card {
-            padding: 1.85rem;
-            border-radius: 22px;
+            padding: 1.35rem;
+            border-radius: 18px;
         }
+
         .usage-toolbar {
             display: flex;
             flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
-            gap: 0.75rem;
-            margin-bottom: 1.5rem;
+            gap: 0.65rem;
+            margin-bottom: 1.15rem;
         }
+
         .usage-meta {
             display: flex;
             flex-wrap: wrap;
             align-items: center;
-            gap: 0.75rem;
-            font-size: 0.85rem;
+            gap: 0.65rem;
+            font-size: 0.82rem;
             opacity: 0.85;
         }
-        /* 层级 1：主焦点双栏 */
+
         .usage-primary {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-            gap: 1.15rem;
-            margin-bottom: 1.15rem;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 0.9rem;
+            margin-bottom: 0.9rem;
         }
+
         .usage-hero {
-            padding: 1.35rem 1.45rem;
-            border-radius: 16px;
+            padding: 1.05rem 1.15rem;
+            border-radius: 14px;
             background: linear-gradient(135deg, rgba(0, 240, 255, 0.09), rgba(123, 97, 255, 0.07));
             border: 1px solid rgba(0, 240, 255, 0.24);
         }
+
         .usage-hero-label {
-            font-size: 0.82rem;
+            font-size: 0.78rem;
             letter-spacing: 0.06em;
             opacity: 0.8;
-            margin-bottom: 0.45rem;
+            margin-bottom: 0.35rem;
         }
+
         .usage-hero-value {
             font-family: 'Orbitron', monospace;
-            font-size: clamp(1.85rem, 3.2vw, 2.5rem);
+            font-size: clamp(1.5rem, 2.8vw, 2.1rem);
             font-weight: 900;
             line-height: 1.15;
         }
-        /* 层级 2：资源分块（D1 / KV / R2） */
+
         .usage-resources {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-            gap: 1rem;
-            margin-bottom: 1rem;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 0.85rem;
+            margin-bottom: 0.85rem;
         }
+
         .usage-res-panel {
-            padding: 1.1rem 1.2rem;
-            border-radius: 16px;
+            padding: 0.9rem 1rem;
+            border-radius: 14px;
             background: rgba(255, 255, 255, 0.03);
             border: 1px solid rgba(255, 255, 255, 0.08);
         }
+
         .usage-res-head {
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 0.5rem;
-            margin-bottom: 0.85rem;
-            padding-bottom: 0.55rem;
+            margin-bottom: 0.7rem;
+            padding-bottom: 0.45rem;
             border-bottom: 1px solid rgba(255, 255, 255, 0.08);
         }
+
         .usage-res-title {
             font-family: 'Orbitron', 'Noto Sans SC', sans-serif;
-            font-size: 0.95rem;
+            font-size: 0.9rem;
             font-weight: 700;
         }
+
         .usage-res-period {
-            font-size: 0.72rem;
-            padding: 0.15rem 0.5rem;
+            font-size: 0.7rem;
+            padding: 0.12rem 0.48rem;
             border-radius: 999px;
             background: rgba(0, 240, 255, 0.12);
             border: 1px solid rgba(0, 240, 255, 0.28);
             opacity: 0.9;
         }
+
         .usage-item {
-            margin-bottom: 0.75rem;
+            margin-bottom: 0.65rem;
         }
+
         .usage-item:last-child {
             margin-bottom: 0;
         }
+
         .usage-item-top {
             display: flex;
             justify-content: space-between;
             align-items: baseline;
             gap: 0.5rem;
-            font-size: 0.8rem;
+            font-size: 0.78rem;
         }
+
         .usage-item-name {
             opacity: 0.78;
         }
+
         .usage-item-val {
             font-family: 'Orbitron', monospace;
             font-weight: 700;
-            font-size: 0.82rem;
+            font-size: 0.78rem;
             white-space: nowrap;
         }
+
         .usage-bar {
-            margin-top: 0.35rem;
+            margin-top: 0.3rem;
             height: 5px;
             border-radius: 999px;
             background: rgba(255, 255, 255, 0.1);
             overflow: hidden;
         }
+
         .usage-bar > span {
             display: block;
             height: 100%;
@@ -229,36 +715,462 @@
             background: linear-gradient(90deg, #00f0ff, #7b61ff);
             transition: width 0.45s ease;
         }
+
         .usage-tags {
             display: flex;
             flex-wrap: wrap;
-            gap: 0.45rem;
-            margin-top: 0.8rem;
+            gap: 0.4rem;
+            margin-top: 0.7rem;
         }
+
         .usage-tag-pill {
-            font-size: 0.72rem;
-            padding: 0.2rem 0.55rem;
-            border-radius: 8px;
+            font-size: 0.7rem;
+            padding: 0.16rem 0.5rem;
+            border-radius: 7px;
             background: rgba(255, 255, 255, 0.05);
             border: 1px solid rgba(255, 255, 255, 0.08);
             opacity: 0.85;
         }
+
         .usage-caption {
-            margin-top: 0.45rem;
-            font-size: 0.76rem;
+            margin-top: 0.38rem;
+            font-size: 0.74rem;
             opacity: 0.72;
         }
-        /* 层级 3：底部轻量备注 */
+
         .usage-footnote {
-            margin-top: 1.1rem;
-            padding-top: 0.9rem;
+            margin-top: 0.95rem;
+            padding-top: 0.75rem;
             border-top: 1px solid rgba(255, 255, 255, 0.08);
             display: flex;
             flex-wrap: wrap;
             justify-content: space-between;
             gap: 0.5rem;
-            font-size: 0.78rem;
+            font-size: 0.76rem;
             opacity: 0.72;
+        }
+
+        /* ==================== 技能进度条（内凹槽 + 发光能量条） ==================== */
+        .skill-bar-wrapper {
+            width: 100%;
+            height: 10px;
+            background: var(--bg-base);
+            border-radius: 10px;
+            padding: 2px;
+            box-shadow:
+                inset 3px 3px 6px var(--shadow-dark),
+                inset -2px -2px 5px var(--shadow-light);
+        }
+
+        .skill-bar {
+            height: 100%;
+            border-radius: 8px;
+            background: linear-gradient(90deg, var(--neon-purple), var(--neon-cyan));
+            box-shadow: 0 0 10px rgba(0, 243, 255, 0.6);
+        }
+
+        /* ==================== 底部：关于与联系方式 ==================== */
+        .sci-footer {
+            margin-top: 80px;
+        }
+
+        .footer-panel {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 40px;
+            padding: 40px;
+            border-radius: 26px;
+            background: var(--surface);
+            box-shadow:
+                12px 12px 24px var(--shadow-dark),
+                -10px -10px 22px var(--shadow-light),
+                inset 0 1px 1px rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(157, 78, 221, 0.18);
+        }
+
+        .footer-panel h3 {
+            font-family: 'Orbitron', 'Noto Sans SC', sans-serif;
+            font-size: 1.1rem;
+            color: var(--neon-cyan);
+            letter-spacing: 1.5px;
+            margin-bottom: 16px;
+        }
+
+        .about-box p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            line-height: 1.8;
+        }
+
+        .contact-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+        }
+
+        .contact-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            color: var(--text-main);
+            font-size: 0.9rem;
+            padding: 10px 18px;
+            border-radius: 14px;
+            background: var(--surface);
+            box-shadow:
+                6px 6px 12px var(--shadow-dark),
+                -5px -5px 10px var(--shadow-light);
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            transition: all 0.35s var(--smooth-ease);
+        }
+
+        .contact-pill .icon {
+            color: var(--neon-purple);
+            transition: color 0.35s ease;
+        }
+
+        .contact-pill:hover {
+            transform: translateY(-3px);
+            color: #ffffff;
+            border-color: rgba(0, 243, 255, 0.35);
+            box-shadow:
+                8px 8px 16px var(--shadow-dark),
+                -5px -5px 12px var(--shadow-light),
+                0 0 15px rgba(0, 243, 255, 0.2);
+        }
+
+        .contact-pill:hover .icon {
+            color: var(--neon-cyan);
+        }
+
+        .contact-pill:active {
+            box-shadow:
+                inset 4px 4px 8px var(--shadow-dark),
+                inset -4px -4px 8px var(--shadow-light);
+        }
+
+        .copyright {
+            text-align: center;
+            margin-top: 30px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.75rem;
+            letter-spacing: 1.5px;
+            color: var(--text-muted);
+            opacity: 0.6;
+        }
+
+        /* ==========================================================================
+           通用 HTML 元素科幻拟物化扩展样式
+           ========================================================================== */
+        p {
+            margin-bottom: 1rem;
+        }
+
+        a:not(.neo-btn):not(.launch-btn):not(.contact-pill) {
+            color: var(--neon-cyan);
+            text-decoration: none;
+            position: relative;
+            transition: color 0.3s ease, text-shadow 0.3s ease;
+        }
+
+        a:not(.neo-btn):not(.launch-btn):not(.contact-pill):hover {
+            color: #ffffff;
+            text-shadow: 0 0 8px var(--neon-cyan);
+        }
+
+        strong, b {
+            color: #ffffff;
+            font-weight: 700;
+        }
+
+        mark {
+            background: rgba(0, 243, 255, 0.15);
+            color: var(--neon-cyan);
+            padding: 2px 6px;
+            border-radius: 6px;
+            border: 1px solid rgba(0, 243, 255, 0.3);
+        }
+
+        ul, ol {
+            margin: 0 0 1.2rem 1.4rem;
+            color: var(--text-muted);
+        }
+
+        li {
+            margin-bottom: 0.5rem;
+        }
+
+        ul li::marker {
+            color: var(--neon-cyan);
+        }
+
+        ol li::marker {
+            color: var(--neon-purple);
+            font-family: 'Orbitron', monospace;
+            font-weight: bold;
+        }
+
+        blockquote {
+            margin: 1.5rem 0;
+            padding: 18px 24px;
+            border-radius: 16px;
+            background: var(--bg-base);
+            border-left: 4px solid var(--neon-cyan);
+            color: var(--text-main);
+            font-style: italic;
+            box-shadow:
+                inset 4px 4px 8px var(--shadow-dark),
+                inset -4px -4px 8px var(--shadow-light);
+        }
+
+        code {
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.9em;
+            color: var(--neon-cyan);
+            background: rgba(11, 13, 19, 0.8);
+            padding: 3px 7px;
+            border-radius: 6px;
+            border: 1px solid rgba(0, 243, 255, 0.15);
+        }
+
+        pre {
+            margin: 1.5rem 0;
+            padding: 20px;
+            border-radius: 16px;
+            background: var(--bg-base);
+            overflow-x: auto;
+            border: 1px solid rgba(157, 78, 221, 0.25);
+            box-shadow:
+                inset 6px 6px 12px var(--shadow-dark),
+                inset -4px -4px 10px var(--shadow-light);
+        }
+
+        pre code {
+            background: none;
+            border: none;
+            padding: 0;
+            color: #e2e8f0;
+            line-height: 1.6;
+        }
+
+        label {
+            display: block;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            letter-spacing: 0.5px;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="password"],
+        input[type="number"],
+        input[type="search"],
+        input[type="url"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 12px 16px;
+            margin-bottom: 16px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            background: var(--bg-base);
+            color: var(--text-main);
+            font-family: inherit;
+            font-size: 0.95rem;
+            outline: none;
+            box-shadow:
+                inset 4px 4px 8px var(--shadow-dark),
+                inset -4px -4px 8px var(--shadow-light);
+            transition: all 0.35s var(--smooth-ease);
+        }
+
+        input:focus,
+        textarea:focus,
+        select:focus {
+            border-color: rgba(0, 243, 255, 0.5);
+            box-shadow:
+                inset 4px 4px 8px var(--shadow-dark),
+                inset -4px -4px 8px var(--shadow-light),
+                0 0 12px rgba(0, 243, 255, 0.2);
+        }
+
+        textarea {
+            min-height: 110px;
+            resize: vertical;
+        }
+
+        input[type="checkbox"],
+        input[type="radio"] {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            background: var(--bg-base);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow:
+                inset 2px 2px 5px var(--shadow-dark),
+                inset -2px -2px 5px var(--shadow-light);
+            cursor: pointer;
+            vertical-align: middle;
+            margin-right: 8px;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        input[type="checkbox"] {
+            border-radius: 6px;
+        }
+
+        input[type="radio"] {
+            border-radius: 50%;
+        }
+
+        input[type="checkbox"]:checked,
+        input[type="radio"]:checked {
+            background: var(--neon-cyan);
+            border-color: var(--neon-cyan);
+            box-shadow: 0 0 10px rgba(0, 243, 255, 0.6);
+        }
+
+        button,
+        input[type="submit"],
+        input[type="button"] {
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.92rem;
+            font-weight: 600;
+            color: var(--text-main);
+            padding: 11px 24px;
+            border-radius: 12px;
+            background: var(--surface);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow:
+                6px 6px 12px var(--shadow-dark),
+                -5px -5px 10px var(--shadow-light);
+            transition: all 0.3s var(--smooth-ease);
+        }
+
+        button:hover,
+        input[type="submit"]:hover,
+        input[type="button"]:hover {
+            color: var(--neon-cyan);
+            border-color: rgba(0, 243, 255, 0.35);
+            box-shadow:
+                6px 6px 14px var(--shadow-dark),
+                -5px -5px 12px var(--shadow-light),
+                0 0 14px rgba(0, 243, 255, 0.25);
+        }
+
+        button:active,
+        input[type="submit"]:active,
+        input[type="button"]:active {
+            transform: scale(0.97);
+            box-shadow:
+                inset 4px 4px 8px var(--shadow-dark),
+                inset -4px -4px 8px var(--shadow-light);
+        }
+
+        /* 保持遥测刷新按钮为简洁原 .neo-btn 尺寸 */
+        #refresh-usage-btn.neo-btn {
+            font-size: 0.86rem;
+            padding: 9px 18px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1.5rem 0;
+            border-radius: 16px;
+            overflow: hidden;
+            background: var(--surface);
+            box-shadow:
+                8px 8px 18px var(--shadow-dark),
+                -6px -6px 16px var(--shadow-light);
+        }
+
+        thead {
+            background: rgba(0, 243, 255, 0.08);
+            border-bottom: 1px solid rgba(0, 243, 255, 0.25);
+        }
+
+        th {
+            padding: 14px 18px;
+            text-align: left;
+            font-family: 'Orbitron', 'Noto Sans SC', sans-serif;
+            font-size: 0.88rem;
+            color: var(--neon-cyan);
+            letter-spacing: 1px;
+        }
+
+        td {
+            padding: 13px 18px;
+            color: var(--text-muted);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+            font-size: 0.92rem;
+        }
+
+        tbody tr {
+            transition: background 0.25s ease;
+        }
+
+        tbody tr:hover {
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        tbody tr:hover td {
+            color: var(--text-main);
+        }
+
+        img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            box-shadow:
+                8px 8px 16px var(--shadow-dark),
+                -6px -6px 14px var(--shadow-light);
+        }
+
+        hr {
+            border: none;
+            height: 2px;
+            margin: 2.5rem 0;
+            background: linear-gradient(90deg, transparent, rgba(0, 243, 255, 0.5), rgba(157, 78, 221, 0.5), transparent);
+        }
+
+        ::selection {
+            background: rgba(0, 243, 255, 0.28);
+            color: #ffffff;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-base);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #283044;
+            border-radius: 4px;
+            border: 1px solid rgba(0, 243, 255, 0.2);
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--neon-cyan);
+        }
+
+        /* ==================== 响应式适配（手机/平板） ==================== */
+        @media (max-width: 768px) {
+            .footer-panel {
+                grid-template-columns: 1fr;
+                padding: 28px;
+                gap: 30px;
+            }
         }
 
         @media (max-width: 600px) {
@@ -269,21 +1181,46 @@
                 border-radius: 16px;
                 padding: 8px 14px;
             }
+            .radar-wrapper {
+                width: 360px;
+                height: 360px;
+            }
+            #projects .cards-grid {
+                grid-template-columns: 1fr;
+            }
+            #projects .sci-card {
+                max-width: 100%;
+            }
         }
     </style>
 </head>
 <body>
 
+    <!-- 动态星空连线粒子画布 + 字符环绕画布 (z-index: 0) -->
+    <canvas id="starfield" aria-hidden="true"></canvas>
     <canvas id="ambient-field" aria-hidden="true"></canvas>
 
-    <div class="bg-glow glow-1"></div>
-    <div class="bg-glow glow-2"></div>
+    <!-- 呼吸环境光晕 (z-index: 0) -->
+    <div class="bg-glow glow-1" aria-hidden="true"></div>
+    <div class="bg-glow glow-2" aria-hidden="true"></div>
 
+    <!-- 旋转雷达脉冲环 (z-index: 0) -->
+    <div class="radar-wrapper" aria-hidden="true">
+        <div class="radar-ring"></div>
+        <div class="radar-ring"></div>
+        <div class="radar-sweep"></div>
+    </div>
+
+    <!-- 全息扫描线与扫屏光带 (z-index: 1) -->
+    <div class="scanlines" aria-hidden="true"></div>
+    <div class="scan-beam" aria-hidden="true"></div>
+
+    <!-- 主内容容器 (z-index: 2) -->
     <div class="container">
 
         <header class="hero-header">
             <div class="status-badge">
-                <span class="pulse-dot"></span> SYSTEM ONLINE // ORBITAL HUB 
+                <span class="pulse-dot"></span> SYSTEM ONLINE // ORBITAL HUB
             </div>
             <h1 class="main-title" data-text="NEXUS TERMINAL">阿蓝小站</h1>
             <p class="subtitle">深空航站索引 · 空间坍缩 · 一键跃迁目的地</p>
@@ -314,7 +1251,7 @@
                     <h3 class="card-title">科学上网</h3>
                     <p class="card-desc">跨越千里屏障，脚触整个世界，开阔广大眼界。</p>
                     <div class="card-footer">
-                        <a href="https://alan.xx.kg/passwall" class="neo-btn">启动航线 &rarr;</a>
+                        <a href="https://alan.xx.kg/passwall" class="launch-btn">启动航线 <span class="btn-icon">&rarr;</span></a>
                     </div>
                 </article>
             </div>
@@ -363,13 +1300,72 @@
                 </div>
             </article>
         </section>
-<div class="copyright">
-                <span>DESIGNED IN THE FUTURE // © -NOW- ALL RIGHTS RESERVED.</span>
-            </div>
+
+        <div class="copyright">
+            <span>DESIGNED IN THE FUTURE // © -NOW- ALL RIGHTS RESERVED.</span>
+        </div>
     </div>
 
     <script>
-        /* 星际中转站 UTC 实时时钟 */
+        /* 1. 动态星空与微粒连线动画（仿 404 参考页） */
+        (function () {
+            const canvas = document.getElementById("starfield");
+            if (!canvas) return;
+            const ctx = canvas.getContext("2d");
+            let width = 0, height = 0, particles = [];
+
+            function resize() {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+            }
+            window.addEventListener("resize", resize, { passive: true });
+            resize();
+
+            const particleCount = Math.min(70, Math.floor((width * height) / 16000));
+            for (let i = 0; i < particleCount; i++) {
+                particles.push({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    vx: (Math.random() - 0.5) * 0.6,
+                    vy: (Math.random() - 0.5) * 0.6,
+                    r: Math.random() * 1.8 + 0.6,
+                    color: Math.random() > 0.4 ? "rgba(0, 243, 255, 0.7)" : "rgba(157, 78, 221, 0.7)"
+                });
+            }
+
+            function animateStars() {
+                ctx.clearRect(0, 0, width, height);
+                for (let i = 0; i < particles.length; i++) {
+                    const p = particles[i];
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    if (p.x < 0 || p.x > width) p.vx *= -1;
+                    if (p.y < 0 || p.y > height) p.vy *= -1;
+
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                    ctx.fillStyle = p.color;
+                    ctx.fill();
+
+                    for (let j = i + 1; j < particles.length; j++) {
+                        const p2 = particles[j];
+                        const dist = Math.hypot(p.x - p2.x, p.y - p2.y);
+                        if (dist < 120) {
+                            ctx.beginPath();
+                            ctx.moveTo(p.x, p.y);
+                            ctx.lineTo(p2.x, p2.y);
+                            ctx.strokeStyle = `rgba(0, 243, 255, ${0.14 * (1 - dist / 120)})`;
+                            ctx.lineWidth = 0.7;
+                            ctx.stroke();
+                        }
+                    }
+                }
+                requestAnimationFrame(animateStars);
+            }
+            animateStars();
+        })();
+
+        /* 2. 星际中转站 UTC 实时时钟 */
         (function () {
             const clockEl = document.getElementById("station-clock");
             if (!clockEl) return;
@@ -382,7 +1378,7 @@
             setInterval(updateClock, 1000);
         })();
 
-        /* 背景层：低对比度文字环绕动态字符 + 星际中转站航标词汇 */
+        /* 3. 背景层：低对比度文字环绕动态字符 + 星际中转站航标词汇 */
         (function () {
             const canvas = document.getElementById("ambient-field");
             if (!canvas) return;
@@ -482,7 +1478,7 @@
             requestAnimationFrame(frame);
         })();
 
-        /* Cloudflare 用量遥测同步 */
+        /* 4. Cloudflare 用量遥测同步 */
         (function () {
             const USAGE_URL = "https://available.alan.xx.kg/usage.json?token=e176f397e71aaf8d1b4517644cacf23e";
             const REFRESH_MS = 60000;
