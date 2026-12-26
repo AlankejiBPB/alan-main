@@ -7,6 +7,33 @@
     <title>阿蓝小站</title>
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Noto+Sans+SC:wght@300;400;700&display=swap" rel="stylesheet">
     <style>
+        /* 收紧顶部大卡片尺寸（使用 !important 覆盖外链 style.css 中的大间距/字号） */
+        .container > .hero-header {
+            padding: 22px 24px !important;
+            margin-bottom: 32px !important;
+            border-radius: 20px !important;
+        }
+        .hero-header .status-badge {
+            padding: 4px 12px !important;
+            margin-bottom: 10px !important;
+            font-size: 0.72rem !important;
+        }
+        .hero-header .main-title {
+            font-size: clamp(1.6rem, 3.2vw, 2.35rem) !important;
+            letter-spacing: 2px !important;
+            margin-bottom: 6px !important;
+        }
+        .hero-header .subtitle {
+            font-size: 0.9rem !important;
+            letter-spacing: 0.8px !important;
+        }
+        @media (max-width: 600px) {
+            .container > .hero-header {
+                padding: 18px 16px !important;
+                margin-bottom: 24px !important;
+            }
+        }
+
         .usage-section {
             margin-top: 2.5rem;
             margin-bottom: 2.5rem;
